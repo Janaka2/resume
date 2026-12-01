@@ -123,6 +123,24 @@
       "programmingLanguages": ["Python"],
       "stack": ["Python 3.10+", "Tkinter", "pygame-ce", "sounddevice", "yt-dlp"],
       "privacy": "Alarms, recordings and logs live in the folder next to the app. The phone remote works on the home Wi-Fi only."
+    },
+    {
+      "slug": "clear-mind",
+      "name": "Clear Mind",
+      "kind": "app",
+      "summary": "A three-minute guide for a hot, worried or stuck mind: rate the heat, breathe with the orb, set down the extra thoughts the mind adds, and choose one calm next step. One tap per screen, in English, German and Sinhala.",
+      "url": "https://cm.janaka.me/",
+      "page": "https://janaka.me/products/#clear-mind",
+      "source": "https://github.com/Janaka2/clear-mind",
+      "status": "live",
+      "availability": "Free to use. Not part of the for-sale catalogue.",
+      "applicationCategory": "LifestyleApplication",
+      "privacy": "No account and no analytics. Nothing a person types leaves the device; only a few daily practice ticks are kept in the browser.",
+      "stack": ["HTML", "CSS", "JavaScript", "GitHub Pages"],
+      "notes": [
+        "Practical ideas from ancient contemplative texts (the two arrows, letting go of a stuck thought, five checks before speaking), kept secular; sources on tripitaka.online.",
+        "A self-help tool, not therapy; a Help now button lists crisis numbers."
+      ]
     }
   ]
 }
