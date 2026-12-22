@@ -243,6 +243,22 @@ blockquote{margin:16px 0;border-left:3px solid #6baf94;padding:14px 20px;backgro
 @media(prefers-reduced-motion:reduce){#orb{transform:scale(.89)!important}}
 /* Room setup and optional, one-tap feedback. */
 #rememberRow{margin:0 0 10px;background:#f4f7f5}
+#helpBox{width:min(94%,566px)}
+#helpBox h3{margin:24px 0 6px;font-size:1rem;color:var(--teal);letter-spacing:-.02em}
+#helpBox ol{margin:8px 0;padding-left:21px;font-size:.93rem;color:#4e665f}
+#helpBox li{margin:5px 0;line-height:1.5}
+#helpBox li b,#helpBox td b{color:var(--ink)}
+#helpBox table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.89rem}
+#helpBox td{padding:7px 10px 7px 0;border-top:1px solid var(--line);color:#4e665f;vertical-align:top;line-height:1.45}
+#helpBox td:first-child{font-weight:600;color:var(--ink);width:43%;padding-right:14px}
+#helpBox .lede{background:var(--soft);border-radius:12px;padding:14px 16px;margin:4px 0 2px}
+#helpBox .lede p:first-child{margin-top:0}
+#helpBox .lede p:last-child{margin-bottom:0}
+#helpBox .warn{background:#fff5df;border-radius:12px;padding:14px 16px;margin:18px 0 0}
+#helpBox .warn p{color:#634518}
+#helpBox .warn p:first-child{margin-top:0}
+#helpBox .warn p:last-child{margin-bottom:0}
+#firstTime{margin:2px 0 0;font-weight:560}
 #consentDetail{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#fbfdfc}
 #consentDetail summary{cursor:pointer;padding:11px 14px;font-size:.9rem;font-weight:600;color:var(--teal);list-style:none;border-radius:12px}
 #consentDetail summary::-webkit-details-marker{display:none}
@@ -374,7 +390,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <div class="wrap top">
   <div class="brand"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span>Family Harmony</div>
   <div class="group">
-   <button id="help" class="text" aria-label="How it works"><i data-icon="help"></i><span>How it works</span></button>
+   <button id="help" class="text" aria-label="How to use this"><i data-icon="help"></i><span>How to use this</span></button>
    <button id="reset" class="solid"><i data-icon="pause"></i>Take a reset</button>
   </div>
  </div>
@@ -494,6 +510,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <div class="row"><h2 id="agreeTitle">Before we listen</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
  <p>Everyone in the room should know and agree, including children and guests. Anyone can say no or stop at any time.</p>
  <p><b>No recording, no transcript, no uploads.</b> Sound is measured on this device and thrown away as it arrives.</p>
+ <p id="firstTime"><button type="button" class="text" id="consentGuide">First time? Read the short guide</button></p>
  <label for="length">Listening time</label>
  <select id="length"><option value="room" selected>Living room · until stopped</option><option value="short">15 minutes</option></select>
  <p id="shortSave" hidden>Reminder settings and rating totals are saved in this browser. You can remove them in Sound filters.</p>
@@ -538,8 +555,12 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
 <dialog id="settings" aria-labelledby="filterTitle">
  <div class="row"><h2 id="filterTitle">Sound filters</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
  <p>The monitor checks for speech patterns and filters some steady noise, taps and low rumble. A single microphone can still pick up voices on TV, music or people talking together.</p>
- <label for="sensitivity">When to suggest a check-in</label>
- <select id="sensitivity"><option value="5">Earlier · +5 dB</option><option value="7" selected>Balanced · +7 dB</option><option value="10">Fewer prompts · +10 dB</option></select>
+ <label for="sensitivity">How soon should it suggest a pause?</label>
+ <select id="sensitivity">
+  <option value="5">Sooner — catches raised voices</option>
+  <option value="7" selected>Balanced — the usual choice</option>
+  <option value="10">Later — only real shouting</option>
+ </select>
  <p id="currentThreshold"></p>
  <div class="tuning">
   <div class="row"><h3>Family feedback</h3><button id="resetRatings" class="text">Reset</button></div>
@@ -554,21 +575,79 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <div class="end"><button id="recal" class="outline">Recalibrate room</button><button class="solid" data-close>Done</button></div>
 </dialog>
 <dialog id="helpBox" aria-labelledby="guideTitle">
- <div class="row"><h2 id="guideTitle">How it works</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
- <p><b>Start with the room.</b> Put the device on a stable surface near the group. After four quiet seconds, take turns talking normally. Keep the device in place. After moving it, use Sound filters to recalibrate the room and replace any voice samples.</p>
- <p><b>Teach it individual voices.</b> Each willing speaker can add a temporary voice profile. Short or unclear speech may have no match. Use Test to check a new sentence from your usual seat. A name is only a guess. Use “Wrong match?” to clear it. Enable the matched voices filter when the TV is on.</p>
- <p><b>Next time.</b> Choose “Remember this room” during setup. At the next start the app checks background sound and a short sample of normal speech. If either changes too much, it measures again. Each session still needs everyone’s agreement.</p>
- <p><b>Three steps, not one alarm.</b> The first sign is silent: the picture warms to amber. If voices stay raised for about eight more seconds, a soft chime and a small card follow. Only if it keeps going does the full breathing guide open. Each step needs fresh raised speech, so a quiet room never escalates on a timer.</p>
- <p><b>Talking over each other counts.</b> When two or more people speak at once, no single voice can be measured, but the room still can. Raised, overlapping speech builds towards a reminder even while names and pitch are unavailable, and so does a loud back-and-forth where the speaker keeps changing.</p>
- <p><b>Pause whenever you need.</b> Select Pause now to start the breathing guide. A quiet disagreement may never trigger a reminder. After an automatic guide, you can rate the timing or leave it unrated.</p>
- <p><b>Understand the signal.</b> Levels are relative changes from typical speech at this microphone. They can change with distance. The app checks pitch, sound level, speech rhythm and tone. It cannot read anger or see smiles.</p>
- <p><b>Allow for laughter.</b> Rhythmic bursts briefly hold automatic prompts. Tap “Just laughing” to give the room 30 seconds without prompts. You can undo it. Shared requests for a break stay visible.</p>
- <p><b>Give everyone a choice.</b> One person can request a break even in a quiet room. Keep feelings voluntary and let each person change their own. A reset stops the mic. Reconnect when everyone feels ready.</p>
- <p><b>Room view.</b> Bookmark Room view for the living room laptop. It hides names, voice estimates, points and check-ins on the main screen. Anyone can switch back to the dashboard. Press Space outside a control to pause, even with the mic off.</p>
- <p><b>Talk it through.</b> Try it together when things are calm. Pick an example, let one person speak and ask the listener to check what they heard. Anyone can pass or take more time. The guide turns off the mic and clears voice profiles. Your words and example choices are never saved.</p>
- <p><b>Choose a family signal.</b> Agree on what the chime means before using it. Try putting the conversation on hold, taking a comfortable breath, then letting one person speak at a time. Try Preview alert under Chime &amp; display.</p>
- <p><b>Living room mode.</b> Keep this tab visible and the laptop open and plugged in. The microphone stays active until you stop, hide the tab or the device interrupts it. The app requests an awake screen. Check the status by the microphone. If the laptop sleeps, check the session again after waking.</p>
- <p><b>Privacy.</b> There is no audio recording, camera, transcript or cloud analysis. Stop listening to erase voice profiles. Names, check-ins and points clear on reload. If you remember the room, anyone using this browser can see the saved settings and rating totals. To remove them, select Sound filters → Forget room.</p>
+ <div class="row"><h2 id="guideTitle">How to use this</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <div class="lede">
+  <p><b>What it does.</b> It listens to how loud voices are. When voices stay raised, it asks the room to take a short pause.</p>
+  <p><b>What it does not do.</b> It never records. It cannot hear your words. It cannot tell anger from excitement.</p>
+ </div>
+
+ <h3>1. Try the demo first</h3>
+ <p>Press <b>Try demo</b>. The microphone stays off. Pick an example, such as <b>Two-way argument</b>, and watch what happens. Do this once together, before you use it for real.</p>
+
+ <h3>2. Start listening</h3>
+ <ol>
+  <li>Put the laptop on a table near where you sit. Do not move it afterwards.</li>
+  <li>Tell everyone in the room. Everyone must agree, children too.</li>
+  <li>Press <b>Start listening</b>, then <b>Enable microphone</b>.</li>
+  <li>Stay quiet for four seconds. It is measuring the room.</li>
+  <li>Talk normally, taking turns, until the bar fills. Now it is ready.</li>
+ </ol>
+ <p>This takes under a minute. Leave <b>Remember this room</b> ticked and next time it takes a few seconds.</p>
+
+ <h3>3. What the screen is telling you</h3>
+ <table>
+  <tr><td>Listening for voices</td><td>Quiet, or no clear speech.</td></tr>
+  <tr><td>Usual conversation</td><td>Normal talking. Nothing to do.</td></tr>
+  <tr><td>Voices are louder</td><td>Louder than usual. It is only watching.</td></tr>
+  <tr><td>Voices are overlapping</td><td>People are talking over each other, loudly.</td></tr>
+  <tr><td>Time to check in?</td><td>Voices have stayed raised. A reminder is coming.</td></tr>
+  <tr><td>Possible laughter</td><td>Short bursts. Reminders are on hold.</td></tr>
+  <tr><td>Sound is unclear</td><td>Too many sounds at once. Nothing is measured.</td></tr>
+ </table>
+
+ <h3>4. What happens when voices stay raised</h3>
+ <p>Three small steps, not one alarm:</p>
+ <ol>
+  <li><b>The picture turns orange.</b> No sound. Nothing covers the screen.</li>
+  <li><b>About eight seconds later:</b> a soft chime and a small card, with <b>Pause together</b> and <b>Not now</b>.</li>
+  <li><b>About fifteen seconds later:</b> the breathing circle fills the screen.</li>
+ </ol>
+ <p>It only moves to the next step while voices stay raised. In a quiet room, nothing happens. Anyone can press <b>Pause now</b>, or the space bar, at any moment.</p>
+
+ <h3>5. Agree what the chime means, before you need it</h3>
+ <p>A simple agreement works well: stop talking, take one breath, then one person speaks at a time. The chime is not a judge. It is a reminder you all chose together. Press <b>Preview alert</b> so everyone has heard it once.</p>
+
+ <h3>6. If it gets it wrong</h3>
+ <table>
+  <tr><td>It chimed while we were laughing</td><td>Press <b>Just laughing</b> for 30 quiet seconds, or <b>False alarm</b>.</td></tr>
+  <tr><td>It never chimes</td><td>Sound filters, then choose <b>Sooner</b>.</td></tr>
+  <tr><td>It chimes too often</td><td>Sound filters, then choose <b>Later</b>.</td></tr>
+  <tr><td>The TV sets it off</td><td>Sound filters, then <b>TV time</b>. Or add voices and tick the match filter.</td></tr>
+  <tr><td>It shows the wrong name</td><td>Press <b>Wrong match?</b> under the name.</td></tr>
+  <tr><td>We moved the laptop</td><td>Sound filters, then <b>Recalibrate room</b>.</td></tr>
+  <tr><td>The levels stay empty</td><td>Move closer, turn other sounds down, and check which microphone the browser is using.</td></tr>
+ </table>
+ <p>Rating a reminder <b>Helpful</b>, <b>Too late</b> or <b>False alarm</b> also tunes it slowly over time. Rating is optional.</p>
+
+ <h3>7. Voice profiles (optional)</h3>
+ <p>Without them, everyone is compared with one room average. A naturally loud or high voice then gets more reminders than a quiet one. With a profile, each person is compared with their own normal voice. This is the single best way to make it fair.</p>
+ <p>To add one: <b>Voice profiles</b>, <b>Set up</b>, <b>Add voice</b>. That person speaks alone for about twenty seconds while the others stay quiet. A name on screen is always a guess. Profiles are deleted the moment you stop listening.</p>
+
+ <h3>8. Talk it through</h3>
+ <p>This works with the microphone off. One person says what happened. The other says back what they heard, in their own words. Then you pick one small change together. Use it when everyone is calm, not in the middle of an argument. Anyone can pass.</p>
+
+ <h3>9. Leaving it on in the living room</h3>
+ <p>Open <b>Room view</b> and bookmark that link. It shows the big picture only, with no names or numbers. Keep the tab visible and the laptop plugged in. Listening stops by itself if you hide the tab, close the laptop or press <b>Stop listening</b>. Stop it before guests arrive.</p>
+
+ <h3>What it cannot do</h3>
+ <p>It hears loudness and tone, nothing else. A quiet, cold argument may never set it off. It can mistake an excited, happy room for an angry one. Only the people in the room know how they really feel, so the check-in list and <b>Pause now</b> matter as much as the microphone does.</p>
+
+ <h3>Privacy</h3>
+ <p>No recording. No words. No camera. Nothing is sent anywhere. Voice profiles are erased when you stop. Names, check-ins and points disappear when you reload the page. If you ticked <b>Remember this room</b>, only sound levels, your settings and rating totals are kept in this browser. Remove them with <b>Sound filters</b>, then <b>Forget room</b>.</p>
+
+ <div class="warn">
+  <p><b>If someone at home feels unsafe.</b> This is a tool for ordinary family arguments. It is not right for a home where someone is afraid of another person, and it should never be used to keep watch on somebody. Please speak to a local support service instead.</p>
+ </div>
  <div class="end"><button class="solid" data-close>Got it</button></div>
 </dialog>
 <dialog id="pauseBox" aria-labelledby="pauseTitle">
@@ -1265,7 +1344,7 @@ function persist(){
 }
 function settingsSummary(){
  const n=score.helpful+score.late+score.falseAlarm;
- set('currentThreshold','Live reminders start at +'+threshold(baseValue(),score)+' dB above typical speech, sustained for several seconds.');
+ set('currentThreshold','Right now: voices have to stay clearly louder than your normal talking for a few seconds in a row (+'+threshold(baseValue(),score)+' dB).');
  set('ratingSummary',score.total?score.helpful+' helpful · '+score.late+' too late · '+score.falseAlarm+' false alarms · '+(score.total-n)+' unrated':'After an automatic reminder, tell us if it helped. Ratings are optional.');
  $('resetRatings').disabled=!score.total;
  set('saveStatus',saveError||(remember?'Saved in this browser':'Settings last until reload'));
@@ -1573,7 +1652,7 @@ for(const key of ['editDialog','helpBox','settings','train','scoreBox','pauseBox
   $(key).append(end);
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('help').onclick=()=>open('helpBox');
+$('help').onclick=$('consentGuide').onclick=()=>open('helpBox');
 function badge(which,label,css=''){
  const b=$('mode');b.className='badge '+css;b.innerHTML=icon(which);b.append(document.createTextNode(label));
 }
