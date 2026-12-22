@@ -151,13 +151,26 @@ blockquote{margin:16px 0;border-left:3px solid #6baf94;padding:14px 20px;backgro
 .duration{justify-content:center;margin-bottom:20px}
 #liveBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:18px;background:#153f38;color:#fff;box-shadow:0 4px 24px #0c392655;border-radius:14px;padding:8px 10px 8px 16px;z-index:12;width:max-content;max-width:95%;font-size:.9rem}
 #liveBar button{min-height:34px;background:#fff;color:#184b42;white-space:nowrap}
-#ambient{position:fixed;right:16px;bottom:16px;z-index:13;width:min(332px,92vw);background:#fff;border:1px solid #f0d8ac;border-left:5px solid #cc914a;border-radius:16px;box-shadow:0 10px 40px #4a2f0a2b;padding:15px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#ambient strong{display:block;font-size:.98rem;letter-spacing:-.025em}
-#ambient .ambientText{width:100%}
-#ambient .ambientText span{display:block;font-size:.86rem;color:#6a5330;margin-top:4px;line-height:1.45}
-#ambient button{min-height:38px;font-size:.87rem}
-#ambientPause{flex:1}
-@media(max-width:600px){#ambient{right:8px;left:8px;width:auto;bottom:72px}}
+/* Nobody looks at a laptop mid-argument. The signal fills the screen, breathes
+   slowly so peripheral vision catches it, and is readable across a room. */
+#signal{position:fixed;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;
+ text-align:center;padding:30px 26px;color:#fff7ec;overflow:auto}
+#signal:before,#signal:after{content:'';position:absolute;inset:0}
+#signal:before{background:radial-gradient(circle at 50% 44%,#c9832b,#9d5415 60%,#6c390d)}
+body[data-alert="2"] #signal:before{background:radial-gradient(circle at 50% 44%,#bb5a1c,#8d3410 58%,#571d07)}
+#signal:after{background:radial-gradient(circle at 50% 44%,#ffdca866,transparent 60%);animation:breathe 10s ease-in-out infinite}
+.signalInner{position:relative;max-width:min(940px,96%)}
+.signalStep{display:inline-block;background:#ffffff26;border:1px solid #ffffff45;border-radius:20px;
+ padding:6px 15px;font-size:.92rem;font-weight:620;letter-spacing:.01em}
+#signalWord{display:block;font:500 clamp(2.9rem,11vw,8rem)/1.02 var(--serif);letter-spacing:-.045em;margin:16px 0 12px}
+body[data-alert="1"] #signalWord{font-size:clamp(2.2rem,7.4vw,5.2rem)}
+#signalSub{font-size:clamp(1.02rem,2.3vw,1.5rem);line-height:1.4;max-width:24ch;margin:0 auto;color:#ffeeda}
+.signalActions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:clamp(26px,5vh,46px)}
+.signalActions button{min-height:54px;padding:15px 24px;font-size:1.02rem}
+#signalStop{position:absolute;top:16px;right:16px;min-height:40px;font-size:.88rem}
+@keyframes breathe{0%,100%{transform:scale(.7);opacity:.4}40%{transform:scale(1.08);opacity:1}}
+@media(prefers-reduced-motion:reduce){#signal:after{animation:none;opacity:.8;transform:none}}
+@media(max-width:600px){.signalActions button{width:100%}}
 @media(max-width:1150px){
  .wrap{width:94%}.layout{gap:16px;grid-template-columns:minmax(0,1.62fr) minmax(335px,1fr)}
  .family{padding:22px 18px}.stat{padding:0 10px 0 16px}.history{margin:0 21px}
@@ -193,7 +206,7 @@ blockquote{margin:16px 0;border-left:3px solid #6baf94;padding:14px 20px;backgro
 .ladder b{width:9px;height:9px;border-radius:50%;background:#ffffff4d;flex:none}
 .ladder[data-step="1"] b:nth-child(1),.ladder[data-step="2"] b:nth-child(-n+2),.ladder[data-step="3"] b{background:#ffd79a}
 .ladder span{margin-left:6px}
-.tour{display:flex;align-items:center;gap:12px;background:#0f4a44;color:#eafaf3;padding:13px 20px;font-size:.92rem;flex-wrap:wrap}
+.tour{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:14;width:min(780px,94%);border-radius:15px;box-shadow:0 8px 34px #06312b4d;display:flex;align-items:center;gap:12px;background:#0f4a44;color:#eafaf3;padding:13px 18px;font-size:.92rem;flex-wrap:wrap}
 #tourText{flex:1;min-width:210px;line-height:1.45}
 .tourStep{background:#ffffff26;border:1px solid #ffffff3d;border-radius:20px;padding:4px 11px;font-size:.78rem;font-weight:620;white-space:nowrap}
 .tour button{color:#c4ead9;padding:5px 9px;min-height:32px}
@@ -498,22 +511,22 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
 </main>
 <dialog id="soundBox" aria-labelledby="soundTitle">
  <div class="row"><h2 id="soundTitle">Chime &amp; display</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
- <p>A sustained rise in voice level warms the picture to amber first, then adds a soft chime and a small card, and only then opens the shared breathing guide. Anyone can also select “Angry” or “Need a pause” to ask for help.</p>
+ <p>A sustained rise in voice level turns the whole screen amber with a quiet tone, then deepens it with a clearer chime and large letters, and only then opens the shared breathing guide. Anyone can also select “Angry” or “Need a pause” to ask for help.</p>
  <label for="agreed">What our chime means</label>
- <select id="agreed">
+ <select id="agreed" autocomplete="off">
   <option value="0">Stop talking, take one breath, then one person speaks</option>
   <option value="1">Stop and take five minutes apart, then come back</option>
   <option value="2">Whoever is loudest listens first</option>
  </select>
  <p>Agree this together before you need it. It is shown on the pause screen and on the printed card.</p>
- <label class="check"><input type="checkbox" id="soundOn" checked>Play a gentle chime with the guide</label>
+ <label class="check"><input type="checkbox" id="soundOn" checked autocomplete="off">Play a gentle chime with the guide</label>
  <div class="soundControls" id="soundControls">
-  <div class="row"><label for="limit">Maximum chime volume</label><output id="limitLabel" for="limit">55%</output></div>
-  <input id="limit" type="range" min="10" max="100" step="5" value="55">
-  <div class="levelTests"><button id="testSoft" class="outline"><i data-icon="play"></i>First chime</button><button id="testMax" class="outline"><i data-icon="volume"></i>Loudest chime</button></div>
-  <p>Set your laptop volume low before testing. The first step is silent. The chime below follows about 8 more seconds of raised speech, the breathing guide about 15 seconds after that. The guide then continues silently.</p>
-  <label class="check"><input type="checkbox" id="night">Use visual reminders only during quiet hours</label>
-  <div class="timeFields" id="nightFields" hidden><label>From<input id="from" type="time" value="22:00"></label><label>To<input id="to" type="time" value="07:00"></label></div>
+  <div class="row"><label for="limit">Maximum chime volume</label><output id="limitLabel" for="limit">65%</output></div>
+  <input id="limit" type="range" min="10" max="100" step="5" value="65" autocomplete="off">
+  <div class="levelTests"><button id="testSoft" class="outline"><i data-icon="play"></i>Quiet first tone</button><button id="testMax" class="outline"><i data-icon="volume"></i>Loudest chime</button></div>
+  <p>Test this from where you actually sit, not next to the laptop. Step one plays the quiet tone, step two a clearer chime, step three the loudest. Step two follows about 8 more seconds of raised speech, step three about 15 seconds after that. Turn the slider down if it startles anyone.</p>
+  <label class="check"><input type="checkbox" id="night" autocomplete="off">Use visual reminders only during quiet hours</label>
+  <div class="timeFields" id="nightFields" hidden><label>From<input id="from" type="time" value="22:00" autocomplete="off"></label><label>To<input id="to" type="time" value="07:00" autocomplete="off"></label></div>
   <p class="muted" id="nightInfo" hidden>Uses this device’s clock. The test buttons still play sound.</p>
  </div>
  <p id="testResult" role="status"></p>
@@ -544,10 +557,10 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <p><b>No recording, no transcript, no uploads.</b> Sound is measured on this device and thrown away as it arrives.</p>
  <p id="firstTime"><button type="button" class="text" id="consentGuide">First time? Read the short guide</button></p>
  <label for="length">Listening time</label>
- <select id="length"><option value="room" selected>Living room · until stopped</option><option value="short">15 minutes</option></select>
+ <select id="length" autocomplete="off"><option value="room" selected>Living room · until stopped</option><option value="short">15 minutes</option></select>
  <p id="shortSave" hidden>Reminder settings and rating totals are saved in this browser. You can remove them in Sound filters.</p>
  <p id="durationHelp">The microphone stays on while this tab is visible. The app will try to keep the screen awake. Stop before guests arrive.</p>
- <p class="setupTime"><i data-icon="wave"></i><span id="setupTime">Setting up takes under a minute: a few quiet seconds, then everyone talks normally. After that, raised voices warm the screen first, then chime gently, and only open a breathing guide if it keeps going.</span></p>
+ <p class="setupTime"><i data-icon="wave"></i><span id="setupTime">Setting up takes under a minute: a few quiet seconds, then everyone talks normally. After that, raised voices turn the whole screen amber with a quiet tone, then a clearer chime, and open a breathing guide only if it keeps going.</span></p>
  <details id="consentDetail">
   <summary>What happens to the sound</summary>
   <p>Audio is processed here without recording, transcription or uploads. Hiding this tab or ending the session turns off the microphone and clears voice profiles. Stop if someone new arrives.</p>
@@ -588,7 +601,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <div class="row"><h2 id="filterTitle">Sound filters</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
  <p>The monitor checks for speech patterns and filters some steady noise, taps and low rumble. A single microphone can still pick up voices on TV, music or people talking together.</p>
  <label for="sensitivity">How soon should it suggest a pause?</label>
- <select id="sensitivity">
+ <select id="sensitivity" autocomplete="off">
   <option value="5">Sooner — catches raised voices</option>
   <option value="7" selected>Balanced — the usual choice</option>
   <option value="10">Later — only real shouting</option>
@@ -602,7 +615,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <div class="row deviceRow"><span id="saveStatus" role="status"></span><button class="text" id="forgetRoom" hidden>Forget room</button></div>
  <button id="tv" class="outline wide" hidden>TV time · pause reminders for 30 min</button>
  <p id="tvHint" hidden>The microphone stays on. Select Resume reminders to end TV time early.</p>
- <label class="check"><input id="only" type="checkbox">Only show levels and prompts for likely voice matches</label>
+ <label class="check"><input id="only" type="checkbox" autocomplete="off">Only show levels and prompts for likely voice matches</label>
  <p id="onlyHint"></p><p>Room recalibration updates the background and usual speech levels. Individual voice profiles stay as they were.</p>
  <div class="end"><button id="recal" class="outline">Recalibrate room</button><button class="solid" data-close>Done</button></div>
 </dialog>
@@ -638,12 +651,13 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  </table>
 
  <h3>4. What happens when voices stay raised</h3>
- <p>Three small steps, not one alarm:</p>
+ <p>Nobody watches a laptop in the middle of an argument, so the signal has to reach you without being looked at. Three steps, each one bigger than the last:</p>
  <ol>
-  <li><b>The picture turns orange.</b> No sound. Nothing covers the screen.</li>
-  <li><b>About eight seconds later:</b> a soft chime and a small card, with <b>Pause together</b> and <b>Not now</b>.</li>
-  <li><b>About fifteen seconds later:</b> the breathing circle fills the screen.</li>
+  <li><b>The whole screen turns amber and breathes slowly</b>, with a quiet tone. You catch it out of the corner of your eye, from across the room.</li>
+  <li><b>About eight seconds later:</b> the colour deepens, a clearer chime sounds, and it says <b>Let’s pause</b> in large letters with what you agreed underneath.</li>
+  <li><b>About fifteen seconds later:</b> the breathing circle, and the loudest chime.</li>
  </ol>
+ <p>The slow pulse is the same rhythm as the breathing guide. Watching it is already the pause.</p>
  <p>It only moves to the next step while voices stay raised. In a quiet room, nothing happens. Anyone can press <b>Pause now</b>, or the space bar, at any moment.</p>
 
  <h3>5. Agree what the chime means, before you need it</h3>
@@ -736,8 +750,8 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <p>When the chime sounds: <b id="cardAgreed"></b></p>
  <p class="cardHead">The three steps</p>
  <ol>
-  <li><b>The picture turns orange.</b> No sound. This is only a nudge.</li>
-  <li><b>A soft chime and a small card.</b> Press “Pause together”, or “Not now”.</li>
+  <li><b>The screen turns amber and breathes</b>, with a quiet tone. Just notice it.</li>
+  <li><b>The screen deepens and says “Let’s pause”</b>, with a clearer chime. Press “Pause together”, or “Not now”.</li>
   <li><b>The breathing circle fills the screen.</b> Voices stayed raised. Take the pause.</li>
  </ol>
  <p class="cardHead">Anyone in the room can</p>
@@ -752,10 +766,18 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <div class="rule"></div><div class="rule"></div><div class="rule"></div>
  <p class="foot">Nothing is recorded. Pin this where everyone can see it.</p>
 </section>
-<div id="ambient" hidden role="status">
- <span class="ambientText"><strong id="ambientTitle"></strong><span id="ambientNote"></span></span>
- <button class="solid" id="ambientPause"><i data-icon="pause"></i>Pause together</button>
- <button class="text" id="ambientLater">Not now</button>
+<div id="signal" hidden role="status">
+ <button class="ghost" id="signalStop" hidden><i data-icon="stop"></i>Stop listening</button>
+ <div class="signalInner">
+  <span class="signalStep" id="signalStep"></span>
+  <strong id="signalWord"></strong>
+  <p id="signalSub"></p>
+  <div class="signalActions">
+   <button class="light" id="signalPause"><i data-icon="pause"></i>Pause together</button>
+   <button class="ghost" id="signalLaugh"><i data-icon="laugh"></i>Just laughing</button>
+   <button class="ghost" id="signalLater">Not now</button>
+  </div>
+ </div>
 </div>
 <div id="liveBar" hidden><span id="liveText">Microphone on</span><button id="quickStop">Stop listening</button></div>
 <script>
@@ -869,7 +891,7 @@ function snapshot(p){
  const c=p.calibration;
  return {version:1,calibration:c?calibration(c.noise,c.level):null,
   sensitivity:[5,7,10].includes(p.sensitivity)?p.sensitivity:7,
-  limit:inRange(p.limit,10,100)?Math.round(p.limit/5)*5:55,
+  limit:inRange(p.limit,10,100)?Math.round(p.limit/5)*5:65,
   soundOn:p.soundOn===true,night:p.night===true,from:time(p.from,'22:00'),to:time(p.to,'07:00'),
   agreed:[0,1,2].includes(p.agreed)?p.agreed:0,
   ratings:ratings(p.ratings||{})}
@@ -939,8 +961,9 @@ function makeBell(samples,rate){
     samples[i]=amp*value/1.6
   }
 }
-// The first step is silent by design: only steps two and three ring.
-const intensity=(stage,limit)=>[0,0,.45,1][stage]*.34*Math.max(0,Math.min(1,limit/100));
+// Every step is audible: a signal nobody hears is no signal. Loud enough to
+// cross a room at the default setting, and the ceiling slider sets the rest.
+const intensity=(stage,limit)=>[0,.3,.6,1][stage]*.5*Math.max(0,Math.min(1,limit/100));
 class Bell {
   constructor(){this.player=null;this.samples=null;this.ac=null}
   arm(ac){
@@ -1547,12 +1570,14 @@ function paintLadder(){
 }
 function paintAlert(){
  document.body.dataset.alert=alertStage?String(alertStage):'';
- show('ambient',alertStage===2&&!guide);
- if(alertStage===2){
-  set('ambientTitle','Voices have stayed raised');
-  set('ambientNote','We agreed: '+agreedText());
+ show('signal',alertStage>0&&!guide);
+ show('signalStop',live());
+ if(alertStage){
+  set('signalStep','Step '+alertStage+' of 3');
+  set('signalWord',alertStage===1?'Voices are rising':'Let’s pause');
+  set('signalSub',alertStage===1?'A short pause is enough. Nobody has to be right first.':'We agreed: '+agreedText());
  }
- paintLadder();
+ paintLadder();sticky();
 }
 // Three steps, not one alarm: the picture warms, then a chime and a card,
 // and only then the full guide.
@@ -1560,10 +1585,12 @@ function raiseAlert(stage){
  if(stage>=3){hideAlert();showGuide(3,'auto');return}
  if(stage===1&&live()&&reviewUntil!==Infinity)startReview();
  alertStage=stage;paintAlert();
- if(stage===2)playBell(2);
+ playBell(stage);
 }
-$('ambientPause').onclick=()=>askForPause();
-$('ambientLater').onclick=()=>snooze(60000,'Reminder dismissed');
+$('signalPause').onclick=()=>askForPause();
+$('signalLater').onclick=()=>snooze(60000,'Reminder dismissed');
+$('signalLaugh').onclick=()=>snooze(30000,'You selected “Just laughing”');
+$('signalStop').onclick=()=>stop();
 function dismissGuide(){
  const example=guide?.type==='preview';
  finishGuide();clearAlert();cues.dismiss(Date.now());
@@ -1638,11 +1665,11 @@ function soundPanel(){
  displayOptions();set('testResult','');open('soundBox')
 }
 function testTone(stage){
- set('testResult',playBell(stage,true)?(stage===3?'Testing your maximum volume.':'Testing the first chime.'):'Sound unavailable. Check the browser and laptop speakers.')
+ set('testResult',playBell(stage,true)?(stage===3?'Testing the loudest chime.':'Testing the quiet first tone.'):'Sound unavailable. Check the browser and laptop speakers.')
 }
 $('soundBtn').onclick=soundPanel;
 $('soundBox').addEventListener('close',()=>{if(!guide){bell.stop();if(mode==='off')freeOutput()}});
-$('testSoft').onclick=()=>testTone(2);$('testMax').onclick=()=>testTone(3);
+$('testSoft').onclick=()=>testTone(1);$('testMax').onclick=()=>testTone(3);
 $('limit').oninput=()=>{bell.stop();displayOptions()};
 $('limit').onchange=persist;
 for(const id of ['soundOn','night','from','to','agreed'])$(id).onchange=()=>{displayOptions();persist()};
@@ -1764,7 +1791,7 @@ function refreshActions(){
 }
 function sticky(){
  const outside=$('stop').getBoundingClientRect().bottom<4;
- show('liveBar',live()&&outside);
+ show('liveBar',live()&&outside&&!alertStage&&!guide);
 }
 window.addEventListener('scroll',sticky,{passive:true});
 function fit(){landscape($('mountains'));chart($('graph'),history,Date.now());sticky()}
@@ -2087,9 +2114,9 @@ const tourScript=[
  {scene:'talk',text:'This is normal talking. The monitor watches and does nothing.',until:{ms:6000}},
  {scene:'laugh',text:'Laughter is loud too. It hears the short bursts and holds reminders back.',until:{ms:6500}},
  {scene:'argue',text:'Now voices stay raised, and two people are talking over each other.',until:{stage:1}},
- {text:'Step 1 of 3: the picture turns orange. No sound, and nothing covers the screen.',until:{ms:5500}},
+ {text:'Step 1 of 3: the whole screen turns amber and breathes, with a quiet tone. Visible across the room.',until:{ms:5500}},
  {text:'If the room calms down now, it fades away and nothing else happens.',until:{stage:2}},
- {text:'Step 2 of 3: a soft chime and a small card. Press Pause together, or Not now.',until:{ms:7000}},
+ {text:'Step 2 of 3: the colour deepens, a clearer chime sounds, and it says what you agreed to do.',until:{ms:7000}},
  {text:'Still raised. Every step needs fresh raised speech, so a quiet room never gets here.',until:{stage:3}},
  {text:'Step 3 of 3: the breathing guide. Anyone can dismiss it or start a reset.',until:{ms:9000}}
 ];
