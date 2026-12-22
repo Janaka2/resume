@@ -234,6 +234,16 @@ blockquote{margin:16px 0;border-left:3px solid #6baf94;padding:14px 20px;backgro
 @media(prefers-reduced-motion:reduce){#orb{transform:scale(.89)!important}}
 /* Room setup and optional, one-tap feedback. */
 #rememberRow{margin:0 0 10px;background:#f4f7f5}
+#consentDetail{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#fbfdfc}
+#consentDetail summary{cursor:pointer;padding:11px 14px;font-size:.9rem;font-weight:600;color:var(--teal);list-style:none;border-radius:12px}
+#consentDetail summary::-webkit-details-marker{display:none}
+#consentDetail summary:after{content:'+';float:right;font-weight:700}
+#consentDetail[open] summary:after{content:'\2013'}
+#consentDetail summary:hover{background:#eef5f1}
+#consentDetail p{margin:0 14px 12px;font-size:.88rem}
+.setupTime{display:flex;gap:9px;align-items:flex-start;background:#eff6f2;border-radius:12px;padding:12px 14px;margin:14px 0}
+.setupTime i{color:var(--teal);margin-top:1px}
+.setupTime span{font-size:.89rem;color:#3f5d55;line-height:1.5}
 #rememberRow small,.tuning small{display:block;color:#4b6861;font-weight:450;font-size:.82rem;line-height:1.5;margin-top:4px}
 .tuning{margin:16px 0 5px;padding:10px 16px 16px;border-radius:15px;background:var(--soft)}
 .tuning p{margin:3px 0 7px;font-size:.9rem;color:var(--ink)}
@@ -473,14 +483,20 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
 </dialog>
 <dialog id="consent" aria-labelledby="agreeTitle">
  <div class="row"><h2 id="agreeTitle">Before we listen</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
- <p>Everyone in the room should know and agree, including children and guests. Anyone can say no or stop at any time. Stop if someone new arrives.</p>
+ <p>Everyone in the room should know and agree, including children and guests. Anyone can say no or stop at any time.</p>
+ <p><b>No recording, no transcript, no uploads.</b> Sound is measured on this device and thrown away as it arrives.</p>
  <label for="length">Listening time</label>
  <select id="length"><option value="room" selected>Living room · until stopped</option><option value="short">15 minutes</option></select>
  <p id="shortSave" hidden>Reminder settings and rating totals are saved in this browser. You can remove them in Sound filters.</p>
  <p id="durationHelp">The microphone stays on while this tab is visible. The app will try to keep the screen awake. Stop before guests arrive.</p>
- <p>Stay quiet for a few seconds, then talk normally. Sustained raised voices can trigger a breathing guide with up to three chimes.</p>
- <p>Audio is processed here without recording, transcription or uploads. With voice profiles enabled, speech in the room is compared with volunteers’ samples and a possible name may appear. Hiding this tab or ending the session turns off the microphone and clears profiles.</p>
- <label class="check" id="rememberRow"><input id="remember" type="checkbox" autocomplete="off"><span>Remember this room on this laptop<small>Save two sound levels, reminder settings and rating totals in this browser. Uncheck to forget them when you start.</small></span></label>
+ <p class="setupTime"><i data-icon="wave"></i><span id="setupTime">Setting up takes under a minute: a few quiet seconds, then everyone talks normally. After that, sustained raised voices open a breathing guide with up to three gentle chimes.</span></p>
+ <details id="consentDetail">
+  <summary>What happens to the sound</summary>
+  <p>Audio is processed here without recording, transcription or uploads. Hiding this tab or ending the session turns off the microphone and clears voice profiles. Stop if someone new arrives.</p>
+  <p>Voice profiles are optional and are never needed to start. Without them everyone is compared with one room average, so a naturally loud or high voice can set off more reminders than a quiet one. With a profile, each person is compared with their own normal.</p>
+  <p>With voice profiles enabled, speech in the room is compared with volunteers’ samples and a possible name may appear. A name is only a guess.</p>
+ </details>
+ <label class="check" id="rememberRow"><input id="remember" type="checkbox" autocomplete="off" checked><span>Remember this room on this laptop<small>Saves two sound levels and your reminder settings in this browser, so the next session is ready in a few seconds instead of measuring the room again. Uncheck to keep nothing.</small></span></label>
  <label class="check"><input id="allAgree" type="checkbox" autocomplete="off">Everyone present freely agrees to this session.</label>
  <div class="end"><button class="outline" data-close>Cancel</button><button class="solid" id="allow" disabled>Enable microphone</button></div>
 </dialog>
@@ -1191,6 +1207,7 @@ const nightTime=()=>quietAt(new Date(),$('night').checked,$('from').value,$('to'
 const soundAllowed=()=>$('soundOn').checked&&!nightTime();
 const stored=loadRoom();
 let remember=!!stored,room=stored?.calibration||null,score=ratings(stored?.ratings);
+let rememberChoice=stored?true:null;
 let trialRoom=null,roomNoise=null,reviewUntil=0,undoUntil=0,beforeVote=null,saveError='';
 if(stored){
  for(const key of ['soundOn','night'])$(key).checked=stored[key];
@@ -1220,7 +1237,7 @@ function forget(){
   saveError='Could not remove saved settings. Check browser storage permissions.';
   settingsSummary();note(saveError);return false
  }
- remember=false;room=null;trialRoom=null;monitors.candidateLevel=null;
+ remember=rememberChoice=false;room=null;trialRoom=null;monitors.candidateLevel=null;
  saveError='';score=ratings();clearReview();$('remember').checked=false;
  settingsSummary();refreshActions();return true
 }
@@ -1458,7 +1475,9 @@ function profileLabels(){
  });
  const n=monitors.profiles.size;
  if(!n&&mode!=='demo')$('only').checked=false;
- set('profileCount',n?n+' of 5 added for this session':'Optional, for this session only');
+ set('profileCount',n?n+' of 5 added for this session':
+   live()&&phase==='listen'?'Everyone is compared with one room average right now. Add a voice so each person is judged against their own normal · about 20 seconds each.':
+   'Optional, never needed to start');
  set('profiles',n?'Manage':'Set up');
 }
 function editNames(){
@@ -1506,6 +1525,7 @@ function refreshActions(){
  if(pause==='active')title('Taking a break','Check back at '+checkBack(until)+'. The microphone is off.');
  settingsSummary();
  show('laugh',running()&&phase==='listen');show('demoPanel',demo);
+ profileLabels();
  for(const key of ['editDialog','helpBox','settings','train','scoreBox','pauseBox','soundBox']){
    const b=$(key).querySelector('.micStop');
    if(b)b.hidden=!live();
@@ -1554,7 +1574,7 @@ function stop(msg=''){
  set('clock','');set('laughText','Just laughing');progress(null);note(msg);profileLabels();resetOutput();refreshActions();
 }
 function consent(after=false){
- setupAfter=after;$('remember').checked=remember;$('length').onchange();$('allAgree').checked=false;$('allow').disabled=true;open('consent')
+ setupAfter=after;$('remember').checked=rememberChoice===null?true:rememberChoice;$('length').onchange();$('allAgree').checked=false;$('allow').disabled=true;open('consent')
 }
 $('start').onclick=()=>consent();
 $('allAgree').onchange=()=>$('allow').disabled=!$('allAgree').checked;
@@ -1579,7 +1599,7 @@ async function startMic(quick=false){
  if(!quick&&roomMode){
    if(remember&&!$('remember').checked&&!forget())return;
    if(!remember&&$('remember').checked)score=ratings();
-   remember=!!$('remember').checked;
+   remember=rememberChoice=!!$('remember').checked;
  }
  if($('consent').open)close('consent');
  $('allAgree').checked=false;$('allow').disabled=true;
@@ -1696,7 +1716,7 @@ function prepareSample(i,test){
 function listProfiles(message){
  const ready=live()&&phase==='listen';
  $('setupList').replaceChildren();
- set('setNote',message||'Add one voice at a time while others listen quietly. Each profile is removed when the microphone stops.');
+ set('setNote',message||'Optional. Without a profile everyone is compared with one room average, so a louder or higher voice sets off more reminders. Add one voice at a time, about 20 seconds each, while others listen quietly. Each profile is removed when the microphone stops.');
  show('endSession',live());
  if(!ready){
   const go=document.createElement('button');go.className='solid wide';
