@@ -125,6 +125,11 @@ Machine-specific (exists only on the original Windows/WSL PC, not in git):
 
 ## Repo specifics worth knowing
 
+- janaka.me is **not** a Pages custom domain: Cloudflare proxies it to `janaka2.github.io/resume/` and prepends
+  `/resume` to the path. So a directory URL needs its trailing slash (`janaka.me/tools/`, not `/tools`), or Pages
+  301s it to the github.io host, where every root-absolute `/assets/…` 404s and the page renders unstyled. Never
+  add a `CNAME` file on its own: it would loop against the Cloudflare rewrite. Runbook:
+  `docs/architecture/hosting.md`.
 - Publish with `git push origin HEAD:main` after `git pull --rebase origin main`. This checkout was made by Windows
   git: keep `core.autocrlf=true` in the repo config or WSL git shows every file as modified.
 - Hub behaviours (`assets/js/main.js`): the chat iframe in `partials/chat-popup.html` uses `data-src` and loads on

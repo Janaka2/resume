@@ -47,4 +47,5 @@ python3 -m http.server 8000
 | Check everything (as CI does) | `npm run check` (validator + Node and Python tests; no dependencies) |
 | Machine-readable views | [`/sitemap.xml`](https://janaka.me/sitemap.xml), [`/feed.xml`](https://janaka.me/feed.xml), [`/llms.txt`](https://janaka.me/llms.txt), [`/api/public/v1/index.json`](https://janaka.me/api/public/v1/index.json) |
 | In-browser agent tools (WebMCP, progressive enhancement) | `assets/js/agent/`, [docs/ai/webmcp.md](docs/ai/webmcp.md) |
+| How janaka.me is served (Cloudflare → Pages, the trailing-slash trap, custom-domain runbook) | [docs/architecture/hosting.md](docs/architecture/hosting.md) |
 | How it fits together | [docs/architecture/site.md](docs/architecture/site.md), [docs/ai/discovery.md](docs/ai/discovery.md), [docs/maintenance/claude-code.md](docs/maintenance/claude-code.md) |
