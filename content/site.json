@@ -38,7 +38,8 @@
     "BK",
     "^partials/",
     "coming_soon[^/]*\\.html$",
-    "^academy/modules/2026/FSE/java/"
+    "^academy/modules/2026/FSE/java/",
+    "^tools/"
   ],
   "aliases": {
     "academy/modules/2026/FSE/index.html":                        "academy/modules/2026/FSE/Linux/index.html",

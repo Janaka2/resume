@@ -1,0 +1,1923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Family check-ins, on-device voice levels and a shared pause.">
+<meta name="theme-color" content="#f5f7f5">
+<title>Family Harmony</title>
+<style>
+:root{--ink:#193b36;--sub:#607570;--teal:#126855;--line:#dfe8e3;--white:#fff;--soft:#eff6f2;--sans:"Avenir Next","Segoe UI",system-ui,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f5;color:var(--ink);font:1rem/1.5 var(--sans)}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;font-size:.9rem;font-weight:600;line-height:1.3;min-height:42px;padding:10px 16px;border-radius:12px;transition:background .16s,box-shadow .16s,transform .16s}
+button:active{transform:scale(.98)}
+button:hover{background:#eef5f1}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #cc914a;outline-offset:3px}
+i[data-icon]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+svg{width:19px;height:19px;display:block}
+h1,h2,h3,p{margin:0}
+h1{font:500 clamp(2rem,3.1vw,2.65rem)/1.15 var(--serif);letter-spacing:-.04em}
+h2{font-size:1.35rem;font-weight:640;letter-spacing:-.035em;line-height:1.25}
+h3{font-size:1.04rem;letter-spacing:-.02em;font-weight:650}
+.wrap{width:min(1190px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.top,.row,.group,.brand,.titlebar,.privacy,.stat span,.legend,.heroActions,.score,.statusline,.notice,.prompt,.voicebox,.check,.end,footer,.person{display:flex;align-items:center;gap:10px}
+.top,.row,.titlebar,footer{justify-content:space-between}
+.top{height:76px}
+.brand{font-size:1.28rem;font-weight:680;letter-spacing:-.045em;gap:12px}
+.mark{display:flex;align-items:center;justify-content:center;gap:3px;width:40px;height:40px;border-radius:14px;background:var(--teal)}
+.mark i{width:3px;border-radius:6px;height:8px;background:#f5fffb}
+.mark i:nth-child(2){height:16px}
+.mark i:nth-child(3){height:24px}
+.mark i:nth-child(4){height:14px}
+.top .group{gap:22px}
+.solid{background:var(--teal);color:white}
+.solid:hover{background:#0b5142}
+.text{padding:5px 2px;min-height:32px;color:var(--teal);font-weight:560}
+.text:hover{background:transparent;text-decoration:underline;text-underline-offset:4px}
+.top .text{color:var(--ink)}
+.icon{width:38px;min-height:38px;padding:6px;color:var(--sub)}
+.outline{background:white;border:1px solid #d9e5de;color:var(--ink)}
+.titlebar{margin:32px 0 24px}
+.privacy,.muted,.subtitle,small,footer{color:var(--sub);font-size:.88rem}
+.privacy{gap:7px}
+.privacy i,.stat i{color:var(--teal)}
+.layout{display:grid;grid-template-columns:minmax(0,1.76fr) minmax(360px,1fr);align-items:start;gap:22px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:23px;box-shadow:0 3px 8px #17372a04,0 1px 1px #17372a03;overflow:hidden;min-width:0}
+.monitor{position:relative}
+.scene{position:relative;isolation:isolate;color:white;background:#154f4d;min-height:280px;display:flex;align-items:center}
+.scene:after,.scene canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.scene:after{content:'';background:linear-gradient(95deg,rgba(9,57,54,.94) 0%,rgba(12,67,65,.87) 26%,rgba(14,65,60,.44) 54%,transparent 80%)}
+.skytext{padding:29px 32px;width:100%}
+.scene h2{font:500 clamp(2.05rem,3.15vw,2.65rem)/1.12 var(--serif);letter-spacing:-.04em;margin:16px 0 9px;max-width:78%;text-shadow:0 1px 6px #153c3422}
+.scene p{color:#f2fbf7;font-size:1rem;max-width:min(380px,66%);line-height:1.45}
+.statusline{font-size:.84rem;font-variant-numeric:tabular-nums;gap:13px}
+.badge{background:#113f3e50;border:1px solid #ffffff47;display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:20px;font-weight:540;font-size:.82rem}
+.badge svg{width:15px;height:15px}
+.badge.live{background:#d4ffde;color:#155340}
+.badge.demo{background:#ffe5ac;color:#50380e}
+.heroActions{margin-top:24px;flex-wrap:wrap;gap:11px}
+.heroActions button{min-height:45px;padding:11px 18px}
+.light{background:#fff;color:#164e43}
+.light:hover{background:#e4f6eb}
+.ghost{color:white;border:1px solid #ffffff80;background:#10484345}
+.ghost:hover{background:#164c4baa}
+.stats{display:grid;grid-template-columns:1.13fr 1fr 1fr;margin:24px 0}
+.stat{min-width:0;padding:0 16px 0 28px;display:flex;align-items:flex-start;flex-direction:column;gap:3px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat span{color:#536b65;font-size:.88rem;font-weight:550;gap:7px}
+.stat svg{width:17px;height:17px}
+.stat>b{font-size:1.4rem;letter-spacing:-.035em;font-weight:620;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.stat small,.tiny{font-size:.8rem}
+.tiny{min-height:0;padding:0}
+.history{padding:19px 0 16px;border-top:1px solid var(--line);margin:0 28px}
+.plot{position:relative;height:84px;margin:7px 0 2px;display:grid;place-items:center}
+.plot canvas{position:absolute;width:100%;height:100%;inset:0}
+.plot span{font-size:.84rem;color:var(--sub);background:white;z-index:1;padding:4px 14px;border-radius:20px}
+.legend{color:var(--sub);font-size:.82rem;gap:6px}
+.legend i{background:#389a81;border-radius:4px;width:9px;height:9px}
+.legend i+i{background:#d89345;margin-left:12px}
+.toolbar button{font-size:.87rem}
+.family{padding:23px 24px 22px}
+.family>.row .icon{margin-right:-6px}
+.subtitle{margin:3px 0 12px}
+.person{min-height:69px;border-bottom:1px solid #e9eeeb;gap:12px}
+.person:last-child{border:0}
+.avatar{flex:none;width:43px;height:43px;display:block;border-radius:50%}
+.person .name{font-weight:600;line-height:1.35;overflow-wrap:anywhere;flex:1;min-width:0}
+.name small{font-size:.76rem;display:block;margin-top:3px;font-weight:500;color:var(--teal)}
+select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23536b65' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;background-size:15px;border:1px solid #dce6df;border-radius:10px;font-size:.875rem;font-weight:500;padding:9px 30px 9px 12px}
+.person select{width:138px;color:#526762}
+.person select[data-mood=happy],.person select[data-mood=calm]{background-color:#e6f6ee;color:#136453}
+.person select[data-mood=uneasy]{background-color:#fff3d9;color:#775013}
+.person select[data-mood=angry],.person select[data-mood=break]{background-color:#fce8de;color:#9c431e}
+.rowfoot{margin:10px 0 17px;padding-top:10px;border-top:1px solid var(--line)}
+.voicebox{padding:15px 14px;background:#eff6f3;border-radius:15px;gap:10px}
+.voicebox>div{flex:1}
+.voicebox h3{font-size:.96rem}
+.voicebox p{color:var(--sub);font-size:.81rem;margin-top:2px}
+.voicebox button{font-size:.87rem;padding:8px 12px;min-height:37px;color:var(--teal)}
+.profileIcon,.trophy{width:37px;height:37px;flex:none;border-radius:50%;background:#d5ece1;display:grid;place-items:center;color:#146752}
+.profileIcon svg,.trophy svg{width:22px;height:22px}
+.points{margin-top:21px;display:flex;gap:22px;justify-content:space-between;align-items:center;padding:22px 26px;flex-wrap:wrap}
+.score{min-width:220px;flex:1;max-width:320px;gap:14px}
+.score>div{flex:1}
+.trophy{height:45px;width:45px;background:#fbebdc;color:#ad6032}
+.score strong{color:var(--teal);font-size:.88rem}
+.track{border-radius:8px;background:#dfece6;height:7px;overflow:hidden;margin-top:10px}
+.track b{display:block;height:100%;width:0;background:#288c6e;transition:width .2s;border-radius:8px}
+.scene .track{width:55%;background:#ffffff44}.scene .track b{background:#bcebd4}
+#rewards{flex-wrap:wrap;gap:8px}
+#rewards b{color:var(--teal)}
+#rewards .outline{padding:10px 14px;font-weight:510}
+#goal{width:100%;color:var(--teal);font-weight:600}
+footer{margin:20px 0 30px;font-size:.8rem;gap:14px}
+.notice,.prompt,.feedback,.examples{background:#fff5df;color:#634518;padding:12px 20px;font-size:.9rem;flex-wrap:wrap}
+.notice{margin:0 0 16px;border:1px solid #efdcb6;border-radius:15px}
+.notice span,.prompt b{flex:1}
+.notice button,.prompt button{font-size:.86rem;padding:8px 12px;min-height:36px}
+.prompt button{background:white;border:1px solid #eedab6}
+.examples{background:#edf5f1;color:var(--ink);padding:15px 22px}
+.examples>span{font-size:.84rem;font-weight:600}
+.examples .group{gap:5px;flex-wrap:wrap;margin-top:8px}
+.examples button,.duration button{font-size:.83rem;padding:7px 11px;min-height:34px;background:white;border:1px solid #dce6df}
+.examples .chosen,.duration .chosen{background:#195e50;color:white}
+.feedback{background:#eef5f2;color:#254c41}
+dialog{padding:26px;border:0;border-radius:22px;color:var(--ink);width:min(94%,500px);max-height:90dvh;box-shadow:0 24px 100px #14271d44}
+dialog::backdrop{background:#122e2b80;backdrop-filter:blur(4px)}
+dialog p{font-size:.96rem;color:#4e665f;margin:13px 0}
+dialog .row{margin-bottom:9px}
+dialog .row .icon{margin:-4px -6px -4px 0}
+dialog p b{color:var(--ink)}
+dialog label{font-size:.95rem;font-weight:600}
+dialog select{width:100%;margin-top:8px}
+.end{justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.check{padding:14px;background:var(--soft);border-radius:12px;font-size:.9rem;font-weight:540;align-items:flex-start;cursor:pointer}
+input[type=checkbox]{margin:2px 0 0;accent-color:var(--teal);width:19px;height:19px;flex:none}
+#fields label{display:flex;gap:12px;align-items:center;margin:10px 0}
+#fields input{border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0;flex:1}
+#editError{color:#a1492b}
+#setupList .person button{min-height:36px;font-size:.87rem;padding:8px 12px}
+.wide{margin-top:14px;width:100%}
+blockquote{margin:16px 0;border-left:3px solid #6baf94;padding:14px 20px;background:#f5f8f6;border-radius:0 10px 10px 0;font:1.15rem/1.6 var(--serif)}
+.timer{text-align:center;font-size:3.8rem;color:var(--teal);font-weight:600;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:18px auto}
+.duration{justify-content:center;margin-bottom:20px}
+#liveBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:18px;background:#153f38;color:#fff;box-shadow:0 4px 24px #0c392655;border-radius:14px;padding:8px 10px 8px 16px;z-index:12;width:max-content;max-width:95%;font-size:.9rem}
+#liveBar button{min-height:34px;background:#fff;color:#184b42;white-space:nowrap}
+@media(max-width:1150px){
+ .wrap{width:94%}.layout{gap:16px;grid-template-columns:minmax(0,1.62fr) minmax(335px,1fr)}
+ .family{padding:22px 18px}.stat{padding:0 10px 0 16px}.history{margin:0 21px}
+ .skytext{padding:29px 24px}.voicebox{padding:14px 10px}.profileIcon{display:none}
+ .score{max-width:270px}.points{padding:20px;gap:15px}#rewards .outline{font-size:.86rem;padding:9px 10px}
+}
+@media(max-width:915px){
+ .wrap{width:min(94%,750px)}.layout{grid-template-columns:1fr}.family{padding:22px 24px}.profileIcon{display:grid}
+ .person{min-height:64px}.person select{width:160px}.points{display:grid;gap:18px}.score{max-width:none}.top{height:68px}
+ .stat{padding:0 12px 0 23px}footer{display:block}footer span{display:block;margin-bottom:4px}
+}
+@media(max-width:600px){
+ .top{height:65px}.brand{font-size:1.05rem;gap:7px}.mark{height:34px;width:34px;border-radius:11px;gap:2px}
+ .top .group{gap:7px}.top .text{min-width:30px}.top .text span{display:none}
+ .top .solid{padding:9px 11px;min-height:39px;font-size:.84rem;gap:6px}
+ .titlebar{margin:21px 0 16px;flex-direction:column;align-items:flex-start;gap:8px}
+ h1{font-size:1.85rem}.privacy{font-size:.82rem}.privacy svg{width:16px;height:16px}
+ .panel{border-radius:19px}.skytext{padding:21px 19px}.scene{min-height:262px}
+ .scene:after{background:linear-gradient(95deg,#0c413ef0 0%,#104342ba 45%,#0a434440 98%)}
+ .scene h2{font-size:1.98rem;max-width:100%}.scene p{font-size:.92rem;max-width:84%}
+ .heroActions button{padding:10px 13px;font-size:.88rem;min-height:43px}
+ .heroActions{gap:8px}.clock{font-size:.76rem}.stats{margin:19px 0}.stat{padding:0 8px 0 13px;gap:4px}
+ .stat span{font-size:.78rem;line-height:1.25;min-height:32px}.stat span i{display:none}
+ .stat>b{font-size:1.13rem}.stat small{font-size:.74rem;line-height:1.28}
+ .history{margin:0 16px;padding:15px 0 12px}.legend,.toolbar button{font-size:.77rem}.legend i+i{margin-left:4px}.toolbar button{gap:5px}
+ .family{padding:18px}.person{min-height:64px}.person select{width:139px;font-size:.85rem}.voicebox{gap:8px;padding:12px}.voicebox button{padding:8px}
+ h2{font-size:1.22rem}dialog{padding:20px}.points{padding:18px}.examples{padding:14px}.examples button{font-size:.81rem}
+ .notice{padding:12px}.notice span,.prompt b{flex-basis:70%}.notice button{margin-left:auto}
+ .prompt{padding:12px 16px}.duration{gap:7px}
+}
+@media(max-width:380px){.top .solid svg,.profileIcon{display:none}.skytext{padding:20px 15px}.heroActions button{font-size:.81rem;padding:9px}.person{gap:8px}.person select{width:124px;padding-left:8px}.avatar{width:36px;height:36px}.family{padding:15px}.stat{padding:0 6px 0 9px}.legend{gap:4px}.top .group{gap:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.micStop{font-size:.875rem;width:100%;color:#874029;background:#fff0e7;margin-top:16px}
+.micStop:hover{background:#f7e4d7}
+#train:has(#trainLive:not([hidden])) .micStop{display:none}
+#setupList .person{gap:8px}
+@media(max-width:420px){#setupList .person button{font-size:.82rem;padding:7px 9px}#setupList .avatar{height:32px;width:32px}#setupList .name{font-size:.9rem}}
+.chimeRow{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;border-bottom:1px solid var(--line);gap:8px;background:#fcfdfc}
+.soundChoice{gap:12px;padding:3px 7px 3px 0;text-align:left}
+.roundIcon{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;background:#ecf4f0;color:var(--teal)}
+.soundChoice small{display:block;font-weight:460;font-size:.8rem;margin-top:3px}
+.soundChoice strong{font-size:.94rem;font-weight:630}
+.soundChoice i[data-icon=adjust]{color:#769889}
+.soundChoice i[data-icon=adjust] svg{width:16px}
+#preview{min-height:38px;color:var(--teal);padding:9px 13px;font-size:.86rem}
+#preview svg,.levelTests svg{height:16px;width:16px}
+.soundControls{padding-top:20px}
+#limit{accent-color:var(--teal);width:100%;margin:8px 0 14px;cursor:pointer}
+#limitLabel{font-weight:650;color:var(--teal);font-variant-numeric:tabular-nums}
+.levelTests,.timeFields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.timeFields{margin-top:15px}
+.timeFields input{display:block;width:100%;margin-top:5px;background:white;border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+#testResult{font-size:.87rem;color:var(--teal)}
+#testResult:empty{display:none}
+#calm{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;inset:0;margin:0;border-radius:0;padding:0;color:#f6fff8;background:radial-gradient(ellipse at 50% 90%,#32746c,#154d4b 51%,#103537);overflow:auto}
+#calm::backdrop{background:#103537}
+.calmView{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:15px;padding:clamp(18px,3.5vh,46px) clamp(18px,4vw,62px);text-align:center}
+.calmHeader,.calmActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.calmHeader{justify-content:space-between;font-size:1rem;color:#cdf0df}
+.calmActions{justify-content:center}
+#calm button{border:1px solid #e6fff468;background:#16393444;padding:13px 21px;color:white;font-size:1rem}
+#calm button:hover{background:#ffffff26}
+#calm .light{color:var(--ink);background:#f1fff8}
+#calm .light:hover{background:#d9f4ea}
+#calm .calmMain h2{font:500 clamp(2.4rem,min(6.6vw,9vh),6.2rem)/1.13 var(--serif);letter-spacing:-.04em}
+#calm .calmMain p{color:#dcf4e9;font-size:clamp(1.05rem,2.25vw,1.85rem);line-height:1.35;margin:12px auto 0;max-width:40em}
+.breathSpace{position:relative;display:grid;place-items:center;width:clamp(225px,min(47vh,72vw),570px);aspect-ratio:1;margin:clamp(22px,4vh,42px) auto}
+#orb{position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle at 45% 32%,#f5ffeb,#c3eddc 51%,#79c5b6);border:1px solid #e8fff7;box-shadow:0 0 0 1.6vmin #d2ffed24,0 0 0 3.5vmin #c6ffeb15,0 0 0 5.6vmin #dcfff00d,0 0 90px #a0ffe136;transform:scale(.73);transition:transform .17s linear}
+.breathText{position:relative;display:grid;gap:3px;color:#103f39}
+.breathText strong{font-size:clamp(1.2rem,min(4vh,5vw),3.3rem);letter-spacing:-.04em;font-weight:560}
+#ticks{font:500 clamp(2.25rem,6.2vh,5rem)/1 var(--serif);font-variant-numeric:tabular-nums}
+#guideNote{font-size:clamp(.97rem,1.65vw,1.35rem);color:#e5fcf2}
+#length{width:100%}
+#durationHelp{color:var(--teal);font-size:.9rem}
+@media(max-width:600px){
+ .chimeRow{padding:11px 15px}.soundChoice{gap:8px}.soundChoice strong{font-size:.87rem}.soundChoice small{font-size:.76rem}
+ .roundIcon{width:33px;height:33px;border-radius:12px}#preview{padding:8px;font-size:.8rem}
+ .soundChoice i[data-icon=adjust]{display:none}.statusline{gap:7px;flex-wrap:wrap}#clock{font-size:.77rem}
+ #calm button,.levelTests button{font-size:.86rem;padding:10px 12px}#guideSource{font-size:.86rem}
+ .calmActions{gap:8px}.calmHeader{gap:6px}.calmView{padding:18px 14px}
+}
+@media(max-width:400px){.roundIcon{display:none}#preview svg{display:none}.levelTests button{padding:8px;font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){#orb{transform:scale(.89)!important}}
+/* Room setup and optional, one-tap feedback. */
+#rememberRow{margin:0 0 10px;background:#f4f7f5}
+#rememberRow small,.tuning small{display:block;color:#4b6861;font-weight:450;font-size:.82rem;line-height:1.5;margin-top:4px}
+.tuning{margin:16px 0 5px;padding:10px 16px 16px;border-radius:15px;background:var(--soft)}
+.tuning p{margin:3px 0 7px;font-size:.9rem;color:var(--ink)}
+.tuning .text,.deviceRow button{padding:5px 0;min-height:34px;flex-shrink:0}
+.deviceRow{margin:8px 0 16px;color:var(--sub);font-size:.85rem;flex-wrap:wrap}
+.review{padding:12px 24px;background:#e9f6ee;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem}
+.review .group{gap:6px;flex-wrap:wrap}
+.review button{min-height:36px;padding:8px 11px;font-size:.85rem}
+#pauseNow{white-space:nowrap}
+kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;padding:2px 5px;color:#edfff6}
+@media(max-width:1050px){kbd{display:none}}
+@media(max-width:550px){.review{padding:12px 15px}.review button{padding:8px 9px}.chimeRow{flex-wrap:wrap}#pauseNow{padding:10px 12px;font-size:.83rem}}
+
+/* The room display is a bookmarkable presentation of the same listening session. */
+.viewLink{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;min-height:42px;text-decoration:none;font-size:.94rem;font-weight:600;padding:9px 15px;order:2}
+.viewLink:hover{background:#e9f5ed}
+.titlebar .privacy{margin-left:auto;margin-right:10px}
+.together,.talkHeader,.talkFooter,.talkHeader span,.talkButtons,.breakChoices,.sampleRow{display:flex;gap:10px;align-items:center}
+.chimeRow,.together,.talkButtons,.breakChoices{flex-wrap:wrap}
+.together{margin-left:auto;justify-content:flex-end}
+.together button{padding:10px 13px}
+.roomView .layout{display:block}
+.roomView .points,.roomView .family,.roomView .stats,.roomView .history,.roomView footer{display:none}
+.roomView .titlebar{margin:20px 0 16px}
+.roomView h1{font-size:clamp(1.9rem,3vw,2.4rem)}
+.roomView .scene{min-height:clamp(320px,calc(100svh - 304px),790px)}
+.roomView .skytext{padding:clamp(28px,5vw,75px)}
+.roomView .scene h2{font-size:clamp(3rem,min(6.3vw,9vh),5.6rem);max-width:69%;margin:24px 0 18px;line-height:1.04;text-wrap:balance}
+.roomView .scene p{font-size:clamp(1.2rem,1.85vw,1.65rem);max-width:56%;text-wrap:pretty}
+.roomView .heroActions{margin-top:34px}
+.roomView .badge,.roomView .statusline{font-size:1.06rem}
+.roomView .badge{padding:8px 14px;border-radius:40px}
+.roomView .chimeRow{padding:19px 27px;gap:22px;border-bottom:0}
+.roomView .heroActions button,.roomView .together button{padding:15px 22px;min-height:56px;font-size:1.15rem}
+.roomView #pauseNow{padding:16px 24px;font-size:1.25rem}
+.roomView .chimeRow strong,.roomView #roomFilters{font-size:1rem}
+.roomView .chimeRow small{font-size:.9rem}
+.roomView .scene:after{background:linear-gradient(97deg,#103e3ef5 0%,#0b4241de 27%,#0e3d3880 56%,transparent 82%)}
+.roomView .statusline{flex-wrap:wrap}
+#returnTime{text-align:center;font-size:1.18rem;font-weight:600;color:var(--teal);margin:-8px 0 14px}
+#pauseBox:has(#reconnect:not([hidden])) #pauseStart{color:var(--teal);background:none;padding:8px 0}
+#pauseBox:has(#reconnect:not([hidden])) #pauseHelp{margin-bottom:0}
+#reconnect p{margin-top:2px}
+.breakChoices button{flex:auto}
+#talkBox{width:min(94%,795px);padding:0;max-height:94dvh;border-radius:26px}
+#talkBox::backdrop{background:#0f3c39ce;backdrop-filter:blur(10px)}
+.talkHeader,.talkFooter{justify-content:space-between;padding:16px clamp(20px,4vw,44px);color:#41635c;font-size:1rem}
+.talkHeader{padding-bottom:6px}
+.talkHeader span{gap:7px;font-size:.95rem}
+.talkHeader .icon{margin-right:-7px}
+.talkBody{padding:12px clamp(20px,4vw,44px) 32px}
+#stepMarks{display:flex;gap:6px;margin:0 0 22px}
+#stepMarks b{height:5px;flex:1;border-radius:5px;background:#e4eee9}
+#stepMarks b:first-child,#stepMarks[data-step="1"] b:nth-child(2),#stepMarks[data-step="2"] b{background:#369574}
+#talkRole{color:var(--teal);font-size:1rem;font-weight:640}
+#talkTitle{font-size:clamp(1.6rem,3.5vw,2.4rem);margin-top:6px}
+#talkPrompt{background:#e7f4ed;color:#134c40;font:500 clamp(1.6rem,3.3vw,2.55rem)/1.24 var(--serif);letter-spacing:-.02em;padding:clamp(19px,3vw,30px);border-radius:18px;margin:20px 0;text-wrap:pretty}
+#talkTip{font-size:clamp(1rem,1.6vw,1.18rem);color:#405f57}
+.sampleRow{margin-top:22px;flex-wrap:wrap;gap:8px 16px}
+.sampleRow select{width:auto;max-width:100%;margin:0;min-height:42px;font-size:1rem}
+.talkButtons{justify-content:flex-end;margin-top:30px}
+.talkButtons button{min-height:46px;font-size:1rem}
+#talkBack{margin-right:auto}
+.talkFooter{background:#f4f8f6;border-top:1px solid var(--line);flex-wrap:wrap}
+.talkFooter .text{font-size:1rem}
+@media(min-width:916px) and (max-width:1100px){
+ body:not(.roomView) .together button{font-size:.88rem;padding:9px 10px}
+ body:not(.roomView) .chimeRow{padding:12px 16px}
+ body:not(.roomView) #talk svg,body:not(.roomView) .soundChoice i[data-icon=adjust]{display:none}
+}
+@media(max-width:970px){
+ .roomView .chimeRow{padding:15px 20px;gap:14px}
+ .roomView .together button,.roomView #pauseNow{font-size:1rem;padding:13px;min-height:50px}
+ .roomView .scene p{max-width:72%}
+}
+@media(max-width:790px){
+ .titlebar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:7px}
+ .titlebar .privacy{order:3;width:100%;margin:0}
+ .viewLink{font-size:.9rem;min-height:38px;padding:7px 12px}
+ .roomView .scene h2{max-width:86%;font-size:clamp(2.5rem,7vw,3.5rem)}
+ .roomView .scene p{max-width:86%;font-size:1.1rem}
+ .roomView .heroActions button{font-size:1rem;min-height:44px;padding:11px 14px}
+ .roomView .chimeRow{justify-content:space-between}
+ .roomView .together{width:100%;margin:0;order:-1}
+ .roomView .together button{flex:1}
+ .roomView .scene{min-height:clamp(310px,calc(100svh - 365px),580px)}
+}
+@media(max-width:600px){
+ .roomView .skytext{padding:24px 19px}
+ .roomView .scene:after{background:linear-gradient(95deg,#103e3ef5,#0b4241c7 52%,#0e3d3844)}
+ .roomView .scene h2{max-width:100%;font-size:2.45rem}
+ .roomView .scene p{max-width:98%;font-size:1.04rem}
+ .roomView .chimeRow{padding:14px;gap:10px}
+ .roomView .chimeRow strong,.roomView #roomFilters{font-size:.9rem}
+ .roomView .chimeRow small{font-size:.82rem}
+ .roomView .statusline,.roomView .badge{font-size:.9rem}
+ .together{margin:0;width:100%;order:-1;gap:7px}
+ .together:has(>button:not([hidden])){margin-bottom:3px}
+ .together button,.roomView .together button,.roomView #pauseNow{min-height:46px;flex:auto;font-size:.92rem;padding:10px}
+ #talk svg{display:none}
+ .talkButtons{gap:8px;margin-top:20px}.talkButtons button{padding:9px 11px;font-size:.92rem}
+ .talkFooter{gap:4px;padding:12px 20px;font-size:.92rem}
+ .talkBody{padding-bottom:20px}
+ .sampleRow select{width:100%}
+ #stepMarks{margin-bottom:14px}
+ #talkPrompt{margin:14px 0}
+}
+@media(max-width:430px){
+ .titlebar h1{font-size:1.5rem}.viewLink{padding:7px 8px;font-size:.875rem}
+ .viewLink i{display:none}
+ .roomView #roomFilters svg{display:none}
+ .roomView .badge{padding:5px 9px}
+}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div class="brand"><span class="mark"><i></i><i></i><i></i><i></i><i></i></span>Family Harmony</div>
+  <div class="group">
+   <button id="help" class="text" aria-label="How it works"><i data-icon="help"></i><span>How it works</span></button>
+   <button id="reset" class="solid"><i data-icon="pause"></i>Take a reset</button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="titlebar">
+  <h1 id="pageTitle">Conversation monitor</h1>
+  <a id="viewLink" class="outline viewLink" href="#room"><i data-icon="screen"></i><span id="viewName">Room view</span></a>
+  <span class="privacy"><i data-icon="shield"></i>Audio stays on this device</span>
+ </div>
+ <div id="need" role="status" class="notice" hidden><i data-icon="heart"></i><span id="needText"></span><button class="solid" id="noticePause">Take a reset</button></div>
+ <div class="layout">
+  <section class="panel monitor" aria-label="Voice monitor">
+   <div class="scene">
+    <canvas aria-hidden="true" id="mountains"></canvas>
+    <div class="skytext">
+     <div class="statusline"><span class="badge" id="mode"><i data-icon="micOff"></i>Microphone off</span><span id="clock"></span></div>
+     <h2 id="headline">Ready to listen</h2>
+     <p id="hint">A gentle chime and a breathing guide can help everyone pause when voices stay raised.</p>
+     <div id="progress" class="track" hidden><b id="progressFill"></b></div>
+     <div class="heroActions">
+      <button class="light" id="quickStart" hidden><i data-icon="mic"></i>Everyone agrees · Start</button>
+      <button class="light" id="start"><i data-icon="mic"></i><span id="startText">Start listening</span></button>
+      <button class="ghost" id="demo"><i data-icon="play"></i>Try demo</button>
+      <button class="light" id="stop" hidden><i data-icon="stop"></i><span id="stopText">Stop</span></button>
+      <button class="ghost" id="laugh" hidden><i data-icon="laugh"></i><span id="laughText">Just laughing</span></button>
+     </div>
+    </div>
+   </div>
+   <div class="chimeRow">
+    <button id="soundBtn" class="soundChoice" aria-label="Chime and display settings"><span class="roundIcon"><i data-icon="bell"></i></span><span><strong>Chime &amp; display</strong><small id="soundState">Gentle chime · 3 levels</small></span><i data-icon="adjust"></i></button>
+    <button class="text" id="roomFilters" hidden><i data-icon="sliders"></i>Sound filters</button>
+    <div class="together">
+    <button class="outline" id="talk"><i data-icon="talk"></i><span id="talkLabel">Talk it through</span></button>
+    <button class="solid" id="pauseNow" title="Open the breathing guide now" aria-keyshortcuts="Space" hidden><i data-icon="pause"></i>Pause now <kbd>Space</kbd></button>
+    <button class="outline" id="preview"><i data-icon="play"></i>Preview alert</button>
+    </div>
+   </div>
+   <div id="demoPanel" class="examples" hidden>
+    <span>Simulated examples</span><div class="group" id="examples"></div>
+   </div>
+   <div id="prompt" role="status" class="prompt" hidden><b>Would a pause help?</b><button id="promptReset">Start reset</button><button id="falseAlarm">False alarm</button></div>
+   <div id="review" class="review" hidden>
+    <strong>Last reminder</strong>
+    <div class="group"><button id="helpful" class="outline">Helpful</button><button id="late" class="outline">Too late</button><button id="incorrect" class="outline">False alarm</button></div>
+   </div>
+   <div id="rated" class="review" hidden><span role="status" id="thanks"></span><button class="text" id="undo">Undo</button></div>
+   <p id="feedback" class="feedback" role="status" hidden></p>
+   <div class="stats">
+    <div class="stat"><span><i data-icon="person"></i>Possible speaker</span><b id="speaker">—</b><button class="text tiny" id="wrong" hidden>Wrong match?</button></div>
+    <div class="stat"><span><i data-icon="volume"></i>Voice level</span><b id="level">—</b><small id="basis">vs. usual speech</small></div>
+    <div class="stat"><span><i data-icon="wave"></i>Pitch change</span><b id="pitch">—</b><small id="pitchBasis">vs. usual speech</small></div>
+   </div>
+   <div class="history">
+    <div class="row"><h3>Voice activity</h3><span class="muted">Last 60 seconds</span></div>
+    <div class="plot"><canvas id="graph" aria-label="Voice level over the last minute relative to normal conversation"></canvas><span id="empty">Waiting for speech</span></div>
+    <div class="row toolbar">
+     <span class="legend"><i></i>Speech <i></i>Raised voice</span>
+     <button class="text" id="filters"><i data-icon="sliders"></i>Sound filters</button>
+    </div>
+   </div>
+  </section>
+  <section class="panel family">
+   <div class="row"><h2>Family check-in</h2><button aria-label="Edit family names" title="Edit family names" id="edit" class="icon"><i data-icon="pencil"></i></button></div>
+   <p class="subtitle">Choose your own feeling. Sharing is optional.</p>
+   <div id="members"></div>
+   <div class="row rowfoot"><span id="count" class="muted">0 of 5 shared</span><button id="clear" class="text">Clear check-ins</button></div>
+   <div class="voicebox">
+    <span class="profileIcon"><i data-icon="lines"></i></span>
+    <div><h3>Voice profiles</h3><p id="profileCount">Optional, for this session only</p></div>
+    <button id="profiles" class="outline">Set up</button>
+   </div>
+  </section>
+ </div>
+ <section class="panel points">
+  <div class="score"><span class="trophy"><i data-icon="heart"></i></span><div><div class="row"><h3>Family goal</h3><strong id="total">0 / 50</strong></div><div class="track"><b id="bar"></b></div></div></div>
+  <div id="rewards" class="group"><button class="outline" data-value="2"><b>+2</b> Named a feeling</button><button class="outline" data-value="3"><b>+3</b> Respected a pause</button><button class="outline" data-value="5"><b>+5</b> Made peace</button><button class="icon" aria-label="Reset family points" title="Reset family points" id="newGame"><i data-icon="restart"></i></button></div>
+  <p id="goal" hidden>Goal reached! Choose something fun to do together.</p>
+ </section>
+ <footer><span>Anyone can stop listening. Voice matches are estimates. Only you can say how you feel.</span><span>Check-ins and points clear on reload.</span></footer>
+</main>
+<dialog id="soundBox" aria-labelledby="soundTitle">
+ <div class="row"><h2 id="soundTitle">Chime &amp; display</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <p>A sustained rise in voice level opens a shared breathing guide. Anyone can also select “Angry” or “Need a pause” to ask for help.</p>
+ <label class="check"><input type="checkbox" id="soundOn" checked>Play a gentle chime with the guide</label>
+ <div class="soundControls" id="soundControls">
+  <div class="row"><label for="limit">Maximum chime volume</label><output id="limitLabel" for="limit">55%</output></div>
+  <input id="limit" type="range" min="10" max="100" step="5" value="55">
+  <div class="levelTests"><button id="testSoft" class="outline"><i data-icon="play"></i>First chime</button><button id="testMax" class="outline"><i data-icon="volume"></i>Loudest chime</button></div>
+  <p>Set your laptop volume low before testing. The second chime follows 15 more seconds of raised speech. The third follows 20 more. After that the guide continues silently.</p>
+  <label class="check"><input type="checkbox" id="night">Use visual reminders only during quiet hours</label>
+  <div class="timeFields" id="nightFields" hidden><label>From<input id="from" type="time" value="22:00"></label><label>To<input id="to" type="time" value="07:00"></label></div>
+  <p class="muted" id="nightInfo" hidden>Uses this device’s clock. The test buttons still play sound.</p>
+ </div>
+ <p id="testResult" role="status"></p>
+ <div class="end"><button class="outline" id="guideTest">Preview alert</button><button class="solid" data-close>Done</button></div>
+</dialog>
+<dialog id="calm" aria-labelledby="calmTitle">
+ <div class="calmView">
+  <div class="calmHeader"><span id="guideSource">Family Harmony</span><button id="guideStop"><i data-icon="stop"></i>Stop listening</button><button id="exitPreview">End preview</button></div>
+  <div class="calmMain">
+   <h2 id="calmTitle">Let’s pause together</h2>
+   <p id="activity">Relax your shoulders and follow the circle if you like.</p>
+   <div class="breathSpace" aria-hidden="true"><div id="orb"></div><div class="breathText"><strong id="direction">Breathe in</strong><span id="ticks">4</span></div></div>
+   <div id="guideNote" role="status">Breathe at your own pace.</div>
+  </div>
+  <div class="calmActions">
+   <button id="guideTalk"><i data-icon="talk"></i><span id="guideTalkLabel">Talk it through</span></button>
+   <button id="muteNow"><i data-icon="volume"></i><span id="muteCaption">Mute chimes</span></button>
+   <button id="dismiss">Dismiss for 1 min</button>
+   <button id="guideFalse" hidden>False alarm</button>
+   <button id="guideReset" class="light"><i data-icon="pause"></i>Take a reset</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="consent" aria-labelledby="agreeTitle">
+ <div class="row"><h2 id="agreeTitle">Before we listen</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <p>Everyone in the room should know and agree, including children and guests. Anyone can say no or stop at any time. Stop if someone new arrives.</p>
+ <label for="length">Listening time</label>
+ <select id="length"><option value="room" selected>Living room · until stopped</option><option value="short">15 minutes</option></select>
+ <p id="shortSave" hidden>Reminder settings and rating totals are saved in this browser. You can remove them in Sound filters.</p>
+ <p id="durationHelp">The microphone stays on while this tab is visible. The app will try to keep the screen awake. Stop before guests arrive.</p>
+ <p>Stay quiet for a few seconds, then talk normally. Sustained raised voices can trigger a breathing guide with up to three chimes.</p>
+ <p>Audio is processed here without recording, transcription or uploads. With voice profiles enabled, speech in the room is compared with volunteers’ samples and a possible name may appear. Hiding this tab or ending the session turns off the microphone and clears profiles.</p>
+ <label class="check" id="rememberRow"><input id="remember" type="checkbox" autocomplete="off"><span>Remember this room on this laptop<small>Save two sound levels, reminder settings and rating totals in this browser. Uncheck to forget them when you start.</small></span></label>
+ <label class="check"><input id="allAgree" type="checkbox" autocomplete="off">Everyone present freely agrees to this session.</label>
+ <div class="end"><button class="outline" data-close>Cancel</button><button class="solid" id="allow" disabled>Enable microphone</button></div>
+</dialog>
+<dialog id="editDialog" aria-labelledby="editHead">
+ <div class="row"><h2 id="editHead">Edit family names</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <p>Choose names or nicknames for this tab. Renaming someone removes their existing voice profile and check-in.</p>
+ <form id="editForm"><div id="fields"></div><span id="editError" role="alert"></span><div class="end"><button class="outline" type="button" data-close>Cancel</button><button class="solid">Save names</button></div></form>
+</dialog>
+<dialog id="setup" aria-labelledby="profileTitle">
+ <div class="row"><h2 id="profileTitle">Voice profiles</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <p>Each person can teach the app their own voice. It compares pitch and tone patterns locally. It can confuse similar voices, TV speech or people talking together.</p>
+ <p id="setNote"></p><div id="setupList"></div>
+ <button id="endSession" class="outline wide">Stop listening & erase voice profiles</button>
+</dialog>
+<dialog id="train" aria-labelledby="trainTitle">
+ <div class="row"><h2 id="trainTitle"></h2><button class="icon" data-close aria-label="Cancel"><i data-icon="x"></i></button></div>
+ <div id="trainBefore">
+  <p>Use your usual seat and voice. Only the person joining should speak. Quiet the TV or music first.</p>
+  <p id="trainExplain">The app will keep a temporary summary of your voice on this device. A possible name can appear to everyone here. Delete your profile in Voice profiles or stop the session to erase all profiles.</p>
+  <label class="check"><input type="checkbox" id="meAgree">This is my own voice. I want to join and understand I can leave at any time. Children also need a parent’s agreement.</label>
+  <div class="end"><button class="outline" data-close>Cancel</button><button class="solid" id="begin" disabled>Start my sample</button></div>
+ </div>
+ <div id="trainLive" hidden>
+  <p>Speak naturally in any language. Keep going until the bar fills. Try describing a favourite day or read this aloud.</p>
+  <blockquote id="sampleText">“Today I went outside and looked up at the sky. I thought about my favourite place, the people I love and what I would like us to do this weekend.”</blockquote>
+  <div class="track"><b id="trainBar"></b></div><p id="trainNote"></p>
+  <div class="end"><button data-close class="outline">Cancel sample</button><button class="solid" id="cancelAll">Stop listening</button></div>
+ </div>
+</dialog>
+<dialog id="settings" aria-labelledby="filterTitle">
+ <div class="row"><h2 id="filterTitle">Sound filters</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <p>The monitor checks for speech patterns and filters some steady noise, taps and low rumble. A single microphone can still pick up voices on TV, music or people talking together.</p>
+ <label for="sensitivity">When to suggest a check-in</label>
+ <select id="sensitivity"><option value="5">Earlier · +5 dB</option><option value="7" selected>Balanced · +7 dB</option><option value="10">Fewer prompts · +10 dB</option></select>
+ <p id="currentThreshold"></p>
+ <div class="tuning">
+  <div class="row"><h3>Family feedback</h3><button id="resetRatings" class="text">Reset</button></div>
+  <p id="ratingSummary"></p>
+  <small>Two “False alarm” ratings in a row raise the threshold by 1 dB. Two “Too late” ratings lower it. Adjustments stay within 2 dB of your choice. Reset clears ratings and adjustments.</small>
+ </div>
+ <div class="row deviceRow"><span id="saveStatus" role="status"></span><button class="text" id="forgetRoom" hidden>Forget room</button></div>
+ <button id="tv" class="outline wide" hidden>TV time · pause reminders for 30 min</button>
+ <p id="tvHint" hidden>The microphone stays on. Select Resume reminders to end TV time early.</p>
+ <label class="check"><input id="only" type="checkbox">Only show levels and prompts for likely voice matches</label>
+ <p id="onlyHint"></p><p>Room recalibration updates the background and usual speech levels. Individual voice profiles stay as they were.</p>
+ <div class="end"><button id="recal" class="outline">Recalibrate room</button><button class="solid" data-close>Done</button></div>
+</dialog>
+<dialog id="helpBox" aria-labelledby="guideTitle">
+ <div class="row"><h2 id="guideTitle">How it works</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <p><b>Start with the room.</b> Put the device on a stable surface near the group. After four quiet seconds, take turns talking normally. Keep the device in place. After moving it, use Sound filters to recalibrate the room and replace any voice samples.</p>
+ <p><b>Teach it individual voices.</b> Each willing speaker can add a temporary voice profile. Short or unclear speech may have no match. Use Test to check a new sentence from your usual seat. A name is only a guess. Use “Wrong match?” to clear it. Enable the matched voices filter when the TV is on.</p>
+ <p><b>Next time.</b> Choose “Remember this room” during setup. At the next start the app checks background sound and a short sample of normal speech. If either changes too much, it measures again. Each session still needs everyone’s agreement.</p>
+ <p><b>Pause whenever you need.</b> Select Pause now to start the breathing guide. A quiet disagreement may never trigger a reminder. After an automatic guide, you can rate the timing or leave it unrated.</p>
+ <p><b>Understand the signal.</b> Levels are relative changes from typical speech at this microphone. They can change with distance. The app checks pitch, sound level, speech rhythm and tone. It cannot read anger or see smiles.</p>
+ <p><b>Allow for laughter.</b> Rhythmic bursts briefly hold automatic prompts. Tap “Just laughing” to give the room 30 seconds without prompts. You can undo it. Shared requests for a break stay visible.</p>
+ <p><b>Give everyone a choice.</b> One person can request a break even in a quiet room. Keep feelings voluntary and let each person change their own. A reset stops the mic. Reconnect when everyone feels ready.</p>
+ <p><b>Room view.</b> Bookmark Room view for the living room laptop. It hides names, voice estimates, points and check-ins on the main screen. Anyone can switch back to the dashboard. Press Space outside a control to pause, even with the mic off.</p>
+ <p><b>Talk it through.</b> Try it together when things are calm. Pick an example, let one person speak and ask the listener to check what they heard. Anyone can pass or take more time. The guide turns off the mic and clears voice profiles. Your words and example choices are never saved.</p>
+ <p><b>Choose a family signal.</b> Agree on what the chime means before using it. Try putting the conversation on hold, taking a comfortable breath, then letting one person speak at a time. Try Preview alert under Chime &amp; display.</p>
+ <p><b>Living room mode.</b> Keep this tab visible and the laptop open and plugged in. The microphone stays active until you stop, hide the tab or the device interrupts it. The app requests an awake screen. Check the status by the microphone. If the laptop sleeps, check the session again after waking.</p>
+ <p><b>Privacy.</b> There is no audio recording, camera, transcript or cloud analysis. Stop listening to erase voice profiles. Names, check-ins and points clear on reload. If you remember the room, anyone using this browser can see the saved settings and rating totals. To remove them, select Sound filters → Forget room.</p>
+ <div class="end"><button class="solid" data-close>Got it</button></div>
+</dialog>
+<dialog id="pauseBox" aria-labelledby="pauseTitle">
+ <div class="row"><h2 id="pauseTitle">Take a reset</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
+ <p id="pauseHelp">Give each other space. Let the conversation wait.</p>
+ <div class="timer" id="timer">05:00</div>
+ <p id="returnTime" hidden></p>
+ <div class="group duration" id="lengths"><button data-min="1">1 min</button><button data-min="5" class="chosen">5 min</button><button data-min="15">15 min</button></div>
+ <div id="reconnect" hidden>
+  <p>Anyone can pass or ask for more time.</p>
+  <div class="breakChoices">
+   <button class="solid" id="returnTalk">Talk it through</button>
+   <button class="outline" id="moreTime">5 more minutes</button>
+  </div>
+ </div>
+ <p class="muted" id="pausePrivacy">Starting a reset stops listening and clears voice profiles.</p>
+ <div class="end"><button id="pauseEnd" class="outline" hidden>Finish early</button><button class="solid" id="pauseStart">Start pause</button></div>
+</dialog>
+<dialog id="talkBox" aria-labelledby="talkTitle">
+ <div class="talkHeader">
+  <span><i data-icon="micOff"></i>Microphone off</span>
+  <button class="icon" id="leaveTalk" aria-label="Close conversation guide"><i data-icon="x"></i></button>
+ </div>
+ <div class="talkBody">
+  <div id="stepMarks" aria-hidden="true"><b></b><b></b><b></b></div>
+  <div aria-live="polite" aria-atomic="true">
+   <span id="talkRole"></span>
+   <h2 id="talkTitle">Take turns</h2>
+   <p id="talkPrompt"></p>
+   <p id="talkTip"></p>
+  </div>
+  <div class="sampleRow">
+   <label for="sampleTopic">Try an example</label>
+   <select id="sampleTopic" autocomplete="off">
+    <option value="own">Our own words</option>
+    <option value="voice">I raised my voice</option>
+    <option value="interrupt">Talking over each other</option>
+    <option value="borrow">Borrowing things</option>
+    <option value="screen">Screen time</option>
+   </select>
+  </div>
+  <div class="talkButtons">
+   <button class="text" id="talkBack">Back</button>
+   <button class="outline" id="switchTurns">Switch roles</button>
+   <button class="solid" id="talkNext">Listener’s turn</button>
+  </div>
+ </div>
+ <div class="talkFooter"><span>Anyone can pass or stop.</span><button class="text" id="talkRest"><i data-icon="pause"></i>Take 5 minutes</button></div>
+</dialog>
+<dialog id="scoreBox"><h2>Reset the family goal?</h2><p>This will clear the points earned in this tab.</p><div class="end"><button class="outline" data-close>Cancel</button><button class="solid" id="erasePoints">Reset points</button></div></dialog>
+<div id="liveBar" hidden><span id="liveText">Microphone on</span><button id="quickStop">Stop listening</button></div>
+<script>
+(function(){
+'use strict';
+const {promptFor,checkBack}=(function(){
+// All examples are fixed prompts. There is no text entry, recording or scoring.
+const examples={
+ own:[
+  '“When … happened, I felt … . What I need now is …”',
+  '“It sounds like … mattered to you. Did I get that right?”',
+  '“Next time this happens, let’s try …”'
+ ],
+ voice:[
+  '“I raised my voice. I’m sorry. I want to hear what you were trying to tell me.”',
+  '“It was hard to finish your story when I got loud. Is that right?”',
+  '“If I feel my voice getting louder, I’ll ask for a break and say when I’ll come back.”'
+ ],
+ interrupt:[
+  '“I felt left out when I couldn’t finish. I’d like to tell the rest of my story.”',
+  '“You wanted to finish before I jumped in. Did I understand you?”',
+  '“Let’s ask ‘Are you finished?’ before the next person speaks.”'
+ ],
+ borrow:[
+  '“I was upset when I couldn’t find my headphones. I’d like you to ask first.”',
+  '“You need to know where your things are. Is that what bothered you?”',
+  '“I’ll ask before borrowing them and put them back on the shelf.”'
+ ],
+ screen:[
+  '“I felt rushed when the game ended. I’d like a warning before it’s time to stop.”',
+  '“You want time to save your game before dinner. Is that right?”',
+  '“Let’s set a five-minute warning together before the next game.”'
+ ]
+};
+const otherSide={
+ voice:[
+  '“I couldn’t finish what I wanted to say. I need a little more time.”',
+  '“You’d like me to wait and listen while you finish. Is that right?”'
+ ],
+ interrupt:[
+  '“I was excited and worried I’d forget my idea. I want a turn too.”',
+  '“You wanted to make sure we’d hear your idea. Did I get that right?”'
+ ],
+ borrow:[
+  '“I forgot to ask. I’m sorry. Can we find a way to share them?”',
+  '“You’d like to know when it’s okay to use them. Did I understand?”'
+ ],
+ screen:[
+  '“I felt frustrated when dinner was ready and we were still waiting. I’d like us to eat together.”',
+  '“You want us at the table while the food is warm. Is that right?”'
+ ]
+};
+const steps=[
+ {role:'Speaker',title:'What happened?',tip:'One person speaks. Everyone else listens without interrupting. An adult can go first.',next:'Listener’s turn'},
+ {role:'Listener',title:'Check what you heard',tip:'Use your own words. Let the speaker correct you. Switch roles so everyone who wants a turn gets one.',next:'Make a plan'},
+ {role:'Together',title:'Pick one small change',tip:'Say who will do what and when. If you’re not ready, choose a time to try again.',next:'Finish'}
+];
+function promptFor(step,topic,another=false){
+ const row=steps[step];
+ const chosen=Object.hasOwn(examples,topic)?topic:'own';
+ const model=another&&step<2&&chosen!=='own'?otherSide[chosen]:examples[chosen];
+ const apology=!another&&chosen==='voice'&&step<2;
+ return {...row,
+  prompt:model[step],
+  role:apology?'Adult':another&&step===0?'Next speaker':row.role,
+  tip:apology?(step===0?'Take responsibility first. Give the other person space to speak or pass.':'Listen first, then reflect what they said. Give them time to correct you.'):row.tip,
+  next:apology&&step===0?'Listen and check':row.next};
+}
+function checkBack(at){
+ const d=new Date(at);
+ return [d.getHours(),d.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
+}
+
+return {promptFor,checkBack};
+})();
+const {loadRoom,saveRoom,ratings,threshold,rate,calibration,matchesRoom}=(function(){
+// Only room-wide settings and counts cross a reload, and only by opt-in.
+// Build a fresh object for storage so no frame, profile, name or event log can leak in.
+const storageKey='family-harmony.room.v1';
+const inRange=(x,lo,hi)=>Number.isFinite(x)&&x>=lo&&x<=hi;
+const count=x=>Number.isInteger(x)&&inRange(x,0,1000000)?x:0;
+const time=(x,defaultValue)=>typeof x==='string'&&/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(x)?x:defaultValue;
+function calibration(noise,level){
+ if(!inRange(noise,-85,-28)||!inRange(level,-72,-9)||level-noise<9)return null;
+ return {noise:Math.round(noise),level:Math.round(level)}
+}
+function matchesRoom(saved,ambient){
+ return !!saved&&Math.abs(saved.noise-ambient)<=6&&saved.level-ambient>=9
+}
+function ratings(data={}){
+ const helpful=count(data.helpful),late=count(data.late),falseAlarm=count(data.falseAlarm);
+ return {total:Math.max(count(data.total),helpful+late+falseAlarm),helpful,late,falseAlarm,
+  adjustment:Number.isInteger(data.adjustment)&&inRange(data.adjustment,-2,2)?data.adjustment:0,
+  trend:[1,-1].includes(data.trend)?data.trend:0};
+}
+function threshold(base,score){
+ return Math.min(12,Math.max(4,base+score.adjustment))
+}
+function rate(score,answer,base){
+ if(!['helpful','late','falseAlarm'].includes(answer)||
+    score.helpful+score.late+score.falseAlarm>=score.total)return score;
+ const next={...score,[answer]:score[answer]+1};
+ const direction=answer==='falseAlarm'?1:answer==='late'?-1:0;
+ if(direction&&score.trend===direction){
+  next.adjustment=Math.max(Math.max(-2,4-base),Math.min(2,score.adjustment+direction));
+  next.trend=0;
+ }else next.trend=direction;
+ return next
+}
+function snapshot(p){
+ const c=p.calibration;
+ return {version:1,calibration:c?calibration(c.noise,c.level):null,
+  sensitivity:[5,7,10].includes(p.sensitivity)?p.sensitivity:7,
+  limit:inRange(p.limit,10,100)?Math.round(p.limit/5)*5:55,
+  soundOn:p.soundOn===true,night:p.night===true,from:time(p.from,'22:00'),to:time(p.to,'07:00'),
+  ratings:ratings(p.ratings||{})}
+}
+function loadRoom(){
+ try{
+  const p=JSON.parse(window.localStorage.getItem(storageKey));
+  return p?.version===1?snapshot(p):null
+ }catch{return null}
+}
+function saveRoom(data){
+ try{
+  if(data)window.localStorage.setItem(storageKey,JSON.stringify(snapshot(data)));
+  else window.localStorage.removeItem(storageKey);
+  return true
+ }catch{return false}
+}
+
+return {loadRoom,saveRoom,ratings,threshold,rate,calibration,matchesRoom};
+})();
+const {Bell,Reminders,BELL_LENGTH,quietAt,breath}=(function(){
+// Only additional voiced, raised frames advance a reminder. A wall clock timer
+// cannot escalate it while people have stopped talking or audio is unavailable.
+class Reminders {
+  constructor(){this.clear()}
+  clear(){this.stage=0;this.lastRaised=0;this.lastSample=null;this.added=0;this.blockUntil=0}
+  dismiss(now,wait=60000){this.clear();this.blockUntil=now+wait}
+  trigger(now){
+    this.stage++;this.lastRaised=now;this.added=0;
+    return this.stage;
+  }
+  step(now,r,threshold){
+    const dt=this.lastSample===null?0:Math.max(0,Math.min(300,now-this.lastSample));
+    this.lastSample=now;
+    if(this.stage&&now-this.lastRaised>=12000)this.dismiss(now,48000);
+    if(now<this.blockUntil)return 0;
+    const elevated=r.voice&&r.level>=threshold&&['rising','prompt'].includes(r.state);
+    if(!elevated)return 0;
+    if(!this.stage)return r.state==='prompt'?this.trigger(now):0;
+    this.lastRaised=now;
+    if(this.stage>=3)return 0;
+    this.added+=dt;
+    if(r.state==='prompt'&&this.added>=(this.stage===1?15000:20000))return this.trigger(now);
+    return 0;
+  }
+}
+function quietAt(date,enabled,from,to){
+  if(!enabled||!from||!to||from===to)return false;
+  const hhmm=String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');
+  return from<to?hhmm>=from&&hhmm<to:hhmm>=from||hhmm<to;
+}
+function breath(age){
+ const t=age%10000,up=t<4000;
+ const fraction=up?t/4000:1-(t-4000)/6000;
+ return {up,expand:.5-.5*Math.cos(Math.PI*fraction),seconds:Math.ceil(((up?4000:10000)-t)/1000)};
+}
+const BELL_LENGTH=2.65;
+// Smooth, decaying partials of one struck bell. No speech or media files.
+function makeBell(samples,rate){
+  const partials=[[392,1,1.32],[393.25,.17,1.08],[783.2,.28,.84],[1057.4,.1,.51],[1569,.045,.24]];
+  for(let i=0;i<samples.length;i++){
+    const t=i/rate;
+    const amp=(1-Math.exp(-t*42))*Math.min(1,(samples.length-i)/(rate*.42));
+    let value=0;
+    for(const [hz,weight,decay] of partials)value+=weight*Math.sin(t*hz*2*Math.PI)*Math.exp(-t/decay);
+    samples[i]=amp*value/1.6
+  }
+}
+const intensity=(stage,limit)=>[0,.36,.63,1][stage]*.34*Math.max(0,Math.min(1,limit/100));
+class Bell {
+  constructor(){this.player=null;this.samples=null;this.ac=null}
+  arm(ac){
+    if(this.ac!==ac){this.stop();this.ac=ac;this.samples=null}
+  }
+  play(stage,volume){
+    const c=this.ac;if(!c||c.state!=='running')return false;
+    try{
+      this.stop();
+      if(!this.samples){
+        this.samples=c.createBuffer(1,Math.ceil(BELL_LENGTH*c.sampleRate),c.sampleRate);
+        makeBell(this.samples.getChannelData(0),c.sampleRate);
+      }
+      const player=c.createBufferSource(),level=c.createGain();
+      player.buffer=this.samples;level.gain.value=intensity(stage,volume);
+      player.connect(level);level.connect(c.destination);
+      player.onended=()=>{player.disconnect();level.disconnect();if(this.player===player)this.player=null};
+      player.start();this.player=player;return true;
+    }catch{return false}
+  }
+  stop(){if(this.player){try{this.player.stop()}catch{}this.player=null}}
+  close(){this.stop();this.samples=null;this.ac=null}
+}
+
+return {Bell,Reminders,BELL_LENGTH,quietAt,breath};
+})();
+const {VoiceMonitor,extractFrame,clip,q,describe,recognize,movingVoice}=(function(){
+// Local, short-window acoustic features. No raw audio leaves extractFrame().
+const SR=12000, N=512, BANDS=24, DIMS=13;
+const clip=(v,a,b)=>Math.min(b,Math.max(a,v));
+function q(a,p=.5){
+  if(!a.length) return 0;
+  const x=[...a].sort((a,b)=>a-b);
+  return x[Math.floor((x.length-1)*p)];
+}
+const mean=a=>a.reduce((sum,n)=>sum+n,0)/Math.max(1,a.length);
+const sq=x=>x*x;
+const windowFn=Float64Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(N-1)));
+const rev=Array.from({length:N},(_,i)=>parseInt(i.toString(2).padStart(9,'0').split('').reverse().join(''),2));
+const cos=Array.from({length:N/2},(_,k)=>Math.cos(-2*Math.PI*k/N));
+const sin=cos.map((_,k)=>Math.sin(-2*Math.PI*k/N));
+const center=Array.from({length:BANDS+2},(_,i)=>(790*Math.pow(5300/790,i/(BANDS+1))-700)*N/SR);
+const filters=Array.from({length:BANDS},(_,j)=>{
+  const bins=[];
+  for(let i=Math.ceil(center[j]);i<center[j+2];i++){
+    bins.push([i,Math.min((i-center[j])/(center[j+1]-center[j]),(center[j+2]-i)/(center[j+2]-center[j+1]))]);
+  }
+  return bins;
+});
+const dct=Array.from({length:DIMS},(_,k)=>filters.map((_,i)=>Math.cos(Math.PI*(k+1)*(i+.5)/BANDS)*Math.sqrt(2/BANDS)));
+function spectrum(x){
+  const re=new Float64Array(N),im=new Float64Array(N);
+  for(let i=0;i<N;i++)re[rev[i]]=x[i]*windowFn[i];
+  for(let size=2;size<=N;size*=2){
+    const half=size/2;
+    for(let j=0;j<N;j+=size)for(let u=0;u<half;u++){
+      const i=j+u, v=i+half, k=u*N/size;
+      const r=re[v]*cos[k]-im[v]*sin[k],t=im[v]*cos[k]+re[v]*sin[k];
+      re[v]=re[i]-r;im[v]=im[i]-t;re[i]+=r;im[i]+=t;
+    }
+  }
+  return re.slice(0,N/2).map((v,i)=>v*v+im[i]*im[i]);
+}
+// Normalized autocorrelation. Prefer the first strong peak to avoid octave errors.
+function estimatePitch(x){
+  const peaks=[],ac=new Float64Array(165);
+  for(let lag=1;lag<ac.length;lag++){
+    let ab=0,aa=0,bb=0;
+    for(let i=0;i<N-lag;i++){const a=x[i],b=x[i+lag];ab+=a*b;aa+=a*a;bb+=b*b}
+    ac[lag]=2*ab/(aa+bb+1e-12);
+    if(lag>=26 && ac[lag-1]>=ac[lag] && ac[lag-1]>ac[lag-2] && ac[lag-1]>.38) peaks.push(lag-1);
+  }
+  if(!peaks.length)return [0,0];
+  const best=Math.max(...peaks.map(lag=>ac[lag]));
+  const lag=peaks.find(k=>ac[k]>=Math.max(.38,best*.89));
+  const offset=.5*(ac[lag-1]-ac[lag+1])/(ac[lag-1]+ac[lag+1]-2*ac[lag]||1);
+  return [SR/(lag+offset),ac[lag]];
+}
+function extractFrame(input,rate=SR,floor=-76){
+  const x=new Float64Array(N);
+  const step=rate/SR, start=input.length-Math.ceil(N*step);
+  if(start<0) throw Error('Input window too short');
+  let avg=0,rms=0,clipped=0;
+  for(let i=0;i<N;i++){
+    let p=start+i*step,a=Math.floor(p);
+    x[i]=input[a]+(p-a)*((input[a+1]??input[a])-input[a]); avg+=x[i];if(Math.abs(x[i])>=.995)clipped++;
+  }
+  avg/=N;
+  for(let i=0;i<N;i++){x[i]-=avg;rms+=sq(x[i])}
+  const db=Math.max(-100,10*Math.log10(rms/N+1e-12));
+  const empty={db,voice:false,hz:0,mixed:false};
+  if(clipped>N*.02)return {...empty,mixed:true,clipped:true};
+  if(db<Math.max(-79,floor+7))return empty;
+  const [hz,clarity]=estimatePitch(x);
+  if(!hz || clarity<.46)return {...empty,mixed:clarity>=.38};
+  const power=spectrum(x);
+  let total=0,main=0,high=0,harm=0,second=0,top=0;
+  for(let k=2;k<196;k++){
+    let f=k*SR/N, v=power[k];total+=v;
+    if(f>160&&f<3850)main+=v;
+    if(f>520)high+=v;
+    const ratio=f/hz, nearest=Math.round(ratio);
+    if(nearest>=1 && Math.abs(ratio-nearest)*hz<Math.max(32,hz*.125+f*.01))harm+=v;
+    if(v>power[k-1]&&v>=power[k+1]){
+      if(v>top){second=top;top=v}else if(v>second)second=v;
+    }
+  }
+  // Reject stationary hum, pure tones and strongly inharmonic frames.
+  if(main<.25*total||high<.006*total||second<.0018*top||!total)return empty;
+  if(harm/total<.58 || (clarity<.57&&harm/total<.74))return {...empty,mixed:true};
+  const logs=filters.map(bins=>Math.log(1e-7+bins.reduce((s,[i,w])=>s+w*power[i],0)/total));
+  const cep=dct.map(weights=>weights.reduce((s,w,i)=>s+w*logs[i],0));
+  return {db,voice:true,hz,clarity,cep,mixed:false};
+}
+function describe(voices){
+  if(!voices.length)return null;
+  const rows=dct.map((_,i)=>voices.map(v=>v.cep[i]));
+  return {quality:q(voices.map(v=>v.clarity??1),.2),hz:q(voices.map(v=>v.hz)),level:q(voices.map(v=>v.db),.64),
+    mu:rows.map(mean),sd:rows.map(r=>Math.sqrt(Math.max(.25,mean(r.map(sq))-sq(mean(r)))))};
+}
+function distance(a,b){
+  const band=mean(a.mu.map((v,i)=>sq((v-b.mu[i])/(1+(a.sd[i]+b.sd[i])*.5))));
+  const spread=mean(a.sd.map((s,i)=>sq(Math.log((s+.5)/(b.sd[i]+.5)))));
+  return Math.sqrt(band+spread*.45+sq(Math.log2(a.hz/b.hz)*.42));
+}
+function recognize(voices,profiles){
+  if(voices.length<22||!profiles.size) return null;
+  const current=describe(voices);
+  const rank=Array.from(profiles,([id,p])=>({id,dist:distance(current,p)})).sort((a,b)=>a.dist-b.dist);
+  const [a,b]=rank;
+  if(a.dist>.315 || (b&&(b.dist-a.dist<.062||a.dist>.80*b.dist))) return null;
+  // Drop tentative matches if periodicity has deteriorated since the solo sample.
+  const reference=profiles.get(a.id);
+  if(current.quality<reference.quality-.12||current.quality<.55)return null;
+  const tail=describe(voices.slice(-9));
+  if(rank.slice(1).some(x=>distance(tail,profiles.get(x.id))+.02<distance(tail,reference)))return null;
+  // Require agreement from both halves. Rapid speaker changes should stay unlabelled.
+  const split=Math.floor(voices.length/2);
+  for(const half of [voices.slice(0,split),voices.slice(split)]){
+    const piece=describe(half), d=distance(piece,profiles.get(a.id));
+    if(d>.48||rank.slice(1).some(x=>distance(piece,profiles.get(x.id))<=d+.01))return null;
+  }
+  return a.id;
+}
+// Reject sounds without the changes of timbre, pitch or energy found in speech.
+function movingVoice(v){
+  if(v.length<4)return false;
+  const h=v.map(f=>f.hz),db=v.map(f=>f.db);
+  const change=mean(v.slice(1).map((f,i)=>Math.abs(f.cep[1]-v[i].cep[1])+Math.abs(f.cep[3]-v[i].cep[3])));
+  return change>.75 && (q(h,.9)/q(h,.1)>1.025 || q(db,.9)-q(db,.1)>3);
+}
+// A tentative cue for repeated voiced bursts. It can also occur in playful speech.
+function shortBursts(frames){
+  const runs=[];
+  for(const f of frames){
+    if(!f.voice)continue;
+    const last=runs.at(-1);
+    if(!last||f.t-last.end>85)runs.push({start:f.t,end:f.t,h:[f.hz]});
+    else {last.end=f.t;last.h.push(f.hz)}
+  }
+  const r=runs.slice(-4);
+  if(r.length<4 || r.some(x=>x.h.length<2||x.h.length>5)||frames.at(-1).t-r[3].end>140)return false;
+  const gaps=r.slice(1).map((x,i)=>x.start-r[i].start);
+  if(Math.min(...gaps)<140||Math.max(...gaps)>365||Math.max(...gaps)-Math.min(...gaps)>68)return false;
+  const hz=r.map(z=>q(z.h));
+  if(Math.max(...hz)/Math.min(...hz)>1.29)return false;
+  // Look for an energy trough between bursts, not simply unvoiced consonants.
+  const peak=q(frames.filter(v=>v.voice).map(x=>x.db),.64);
+  return r.slice(1).every((x,i)=>frames.some(f=>f.t>r[i].end && f.t<x.start && f.db<peak-8));
+}
+class VoiceMonitor {
+  constructor(){this.profiles=new Map();this.reset()}
+  reset(){
+    this.frames=[];this.baseline=null;this.candidateLevel=null;this.noise=-75;this.learn=[];this.training=null;
+    this.vote=null;this.votes=0;this.laughUntil=0;this.snoozeUntil=0;this.clearPressure();
+  }
+  clearPressure(){this.pressure=0;this.prompt=false;this.lastTime=0;this.speaker=null}
+  clearWindow(){this.frames=[];this.laughUntil=0;this.vote=null;this.votes=0;this.clearPressure()}
+  ignore(t,duration){this.snoozeUntil=t+duration;this.clearWindow()}
+  forget(id){this.profiles.delete(id);this.clearWindow()}
+  startProfile(id){this.clearWindow();this.training={id,voices:[]}}
+  endProfile(){this.training=null;this.clearWindow()}
+  fitProfile(){
+    const {id,voices}=this.training;
+    if(voices.length<85) return false;
+    const one=describe(voices.slice(0,42)),two=describe(voices.slice(42));
+    const valid=distance(one,two)<.53 && movingVoice(voices);
+    if(valid)this.profiles.set(id,describe(voices));
+    this.endProfile();return valid;
+  }
+  observe(f,t){
+    this.frames.push({...f,t});
+    while(this.frames.length&&this.frames[0].t<t-3050)this.frames.shift();
+    if(f.db>this.noise-12 && f.db<this.noise+5&&!f.voice)
+      this.noise=clip(.995*this.noise+.005*f.db,-85,-27);
+    if(!f.voice)return;
+    if(this.training){this.training.voices.push(f);return}
+    if(!this.baseline){
+      this.learn.push(f);
+      // Recheck a saved volume with fresh speech. Rebuild pitch locally each session.
+      if(this.candidateLevel!==null&&this.learn.length>=24){
+        const level=this.candidateLevel;this.candidateLevel=null;
+        if(movingVoice(this.learn)){
+          const measured=describe(this.learn);
+          if(Math.abs(measured.level-level)<=5){
+            this.baseline={hz:measured.hz,level};this.learn=[];this.clearWindow();return;
+          }
+        }
+      }
+      if(this.learn.length>=65){
+        if(movingVoice(this.learn)){
+          const {hz,level}=describe(this.learn);this.baseline={hz,level};this.learn=[];this.clearWindow();
+        }else this.learn.splice(0,30);
+      }
+    }
+  }
+  evaluate(t,{threshold=7,matchedOnly=false}={}){
+    const dt=clip(t-(this.lastTime||t),0,300);
+    if(this.lastTime && t-this.lastTime>800)this.clearWindow();
+    this.lastTime=t;
+    const recent=this.frames.filter(f=>f.t>t-850),good=recent.filter(f=>f.voice);
+    const voices=this.frames.filter(f=>f.voice);
+    const pitches=good.map(f=>f.hz);
+    const spread=good.length>=6?q(pitches,.85)/q(pitches,.15):1;
+    const noisy=recent.filter(f=>f.mixed).length>=5 || this.frames.filter(f=>f.mixed).length>=11;
+    // A stable, familiar pitch contour can survive a few noisy consonants.
+    const consistent=noisy && good.length>=8 && spread<1.18 && voices.length>=22 &&
+      Array.from(this.profiles.values()).some(profile=>distance(describe(voices),profile)<.21);
+    const mixed=spread>1.61 || (noisy&&!consistent);
+    const active=good.length>=4&&movingVoice(voices.slice(-16))&&t-good.at(-1).t<=300;
+    const bursts=shortBursts(this.frames.slice(-29));
+    if(bursts)this.laughUntil=t+2400;
+    const possibleLaugh=t<this.laughUntil, muted=t<this.snoozeUntil;
+    let id=null;
+    if(active&&!mixed&&!possibleLaugh&&!muted&&this.profiles.size && voices.length>=22){
+      const candidate=recognize(voices,this.profiles);
+      if(candidate!==null&&candidate===this.vote)this.votes++;
+      else{this.vote=candidate;this.votes=1}
+      if(this.votes>=2&&candidate!==null)id=candidate;
+    }else {this.vote=null;this.votes=0}
+    if(id!==null&&this.speaker!==null&&this.speaker!==id){this.pressure=0;this.prompt=false}
+    if(id!==null)this.speaker=id;
+    const ref=this.profiles.get(id)||this.baseline;
+    const level=active&&ref?q(good.map(v=>v.db),.64)-ref.level:0;
+    const pitch=active&&ref?12*Math.log2(q(good.map(v=>v.hz))/ref.hz):0;
+    const excluded=mixed||muted||possibleLaugh||(matchedOnly&&id===null);
+    const raised=active&&level>=threshold;
+    if(excluded){this.pressure=0;this.prompt=false}
+    else if(raised)this.pressure=Math.min(5000,this.pressure+dt*((pitch>=1.8||level>=threshold+5)?1:.61));
+    else this.pressure=Math.max(0,this.pressure-dt*(active?1.6:.95));
+    // Require fresh raised speech across time. Overlapping analysis windows can
+    // otherwise count the very same loud syllables as several separate votes.
+    const buckets=[0,0,0,0];
+    if(raised&&ref)for(const v of voices){
+      const bin=Math.floor((t-v.t)/750);
+      if(bin>=0&&bin<4&&v.db-ref.level>=threshold-1)buckets[bin]++;
+    }
+    const sustained=buckets.filter(n=>n>=3).length>=3&&voices.filter(v=>t-v.t<3000).length>=18;
+    if(this.pressure>=2900&&sustained)this.prompt=true;
+    if(this.pressure<1200)this.prompt=false;
+    const state=muted?'muted':mixed?'mixed':possibleLaugh?'bursts':!active?'quiet':
+      matchedOnly&&id===null?'unmatched':this.prompt&&sustained?'prompt':raised?'rising':'talk';
+    return {state,id,active,level,pitch,voice:active&&!mixed&&!possibleLaugh&&!muted&&(!matchedOnly||id!==null),
+      gate:matchedOnly&&id===null,progress:this.pressure,ref:id===null?'room':'personal'};
+  }
+}
+
+return {VoiceMonitor,extractFrame,clip,q,describe,recognize,movingVoice};
+})();
+const {icon,icons,landscape,avatar,chart}=(function(){
+const paths={
+ screen:'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm4 17h8M12 18v3',
+ talk:'M4 4h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8l-5 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Zm16 5a2 2 0 0 1 2 2v10l-5-3h-6',
+ bell:'M18 9a6 6 0 1 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8m-8 11c1 2 3 2 4 0',
+ adjust:'M9 5l7 7-7 7',
+ help:'M9.1 9a3 3 0 1 1 5.8 1c-.8 1.5-2.9 1.4-2.9 4 M12 17h.01 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
+ pause:'M8 5v14M16 5v14',shield:'M12 22C2 17 4 12 4 5l8-3 8 3c0 7 2 12-8 17ZM8.5 12l2.5 2.5L16 9',
+ mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2M12 19v3',
+ micOff:'M9 5a3 3 0 0 1 6 0v5 M9 9v3a3 3 0 0 0 5 2M5 10v2a7 7 0 0 0 12 5M19 10v2l-.1 1M12 19v3M2.5 2.5l19 19',
+ play:'M6 4a1 1 0 0 1 1.5-1L21 12 7.5 21A1 1 0 0 1 6 20Z',stop:'M5 5h14v14H5Z',
+ person:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
+ volume:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',wave:'M2 12h4l3-8 5 16 3-8h5',
+ lines:'M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4',heart:'M12 21 3.7 12.5A5.7 5.7 0 0 1 12 4.8a5.7 5.7 0 0 1 8.3 7.7Z',
+ laugh:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 10q1.6-2 3 0m4 0q1.5-2 3 0M7.5 14a5 5 0 0 0 9 0Z',
+ x:'M5 5l14 14M5 19 19 5',pencil:'M4 16 16.5 3.5a2 2 0 0 1 4 4L8 20l-5 1zM14.5 5.5l4 4',
+ sliders:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ restart:'M3 4v6h6M3.5 9a9 9 0 1 1 .5 7'
+};
+function icon(id){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(id==='pause'?3:1.9)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[id]+'"/></svg>'}
+function icons(){document.querySelectorAll('[data-icon]').forEach(i=>i.innerHTML=icon(i.dataset.icon))}
+function prepare(canvas){
+ const d=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;
+ const c=canvas.getContext('2d');
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
+  canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
+ }else c.clearRect(0,0,w,h);
+ c.setTransform(d,0,0,d,0,0);return {w,h,c};
+}
+function landscape(canvas){
+ const {w,h,c}=prepare(canvas);if(!w||!h)return;
+ let seed=53796;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const s=w<500?.83:.785, y=h*.33,x=w*s,rad=Math.min(h*.132,w*.065);
+ const grad=(from,to,colors)=>{const g=c.createLinearGradient(0,from,0,to);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g};
+ c.fillStyle=grad(0,h*.76,['#6ba5a6','#98ccc1','#f8dcab','#f3d9a0']);c.fillRect(0,0,w,h);
+ const glow=c.createRadialGradient(x,y,rad*.7,x,y,rad*3.7);
+ glow.addColorStop(0,'#ffdfa5aa');glow.addColorStop(1,'#ffe8c000');c.fillStyle=glow;c.fillRect(0,0,w,h);
+ c.fillStyle='#fff1ca';c.beginPath();c.arc(x,y,rad,0,Math.PI*2);c.fill();
+ for(let i=0;i<14;i++){c.fillStyle='#fffbe53a';c.beginPath();c.ellipse(rand()*w,h*(.12+rand()*.39),rand()*60+5,rand()*1.1+.35,0,0,7);c.fill()}
+ function birds(bx,by,z){c.lineWidth=1.4;c.strokeStyle='#235e58';c.lineCap='round';c.beginPath();c.moveTo(bx-z,by-z*.4);c.quadraticCurveTo(bx-1,by-z*.4,bx,by+z*.26);c.quadraticCurveTo(bx+z*.4,by-z*.5,bx+z,by-z*.4);c.stroke()}
+ birds(x-rad*1.62,y-rad*.61,6);birds(x-rad*2.19,y-rad*.21,4);birds(x-rad*1.12,y-rad*1.08,3.5);
+ const water=h*.744;
+ function tree(a,b,size,color){
+   c.fillStyle=color;c.beginPath();c.moveTo(a,b-size);
+   for(let j=0;j<7;j++){const r=.065+.018*j;c.lineTo(a+size*r,b-size*(.62-.11*j));c.lineTo(a+size*r*.45,b-size*(.67-.11*j))}
+   c.lineTo(a,b+2);
+   for(let j=6;j>=0;j--){const r=.065+.018*j;c.lineTo(a-size*r*.45,b-size*(.67-.11*j));c.lineTo(a-size*r,b-size*(.62-.11*j))}c.fill()
+ }
+ function ridge(arr,color,forest=0){
+  let noise=0;c.beginPath();c.moveTo(0,water+1);const top=[];
+  for(let i=0;i<=w+1;i++){
+   const pos=i/w*(arr.length-1),u=Math.min(Math.floor(pos),arr.length-2),f=pos-u;
+   noise=noise*.93+(rand()-.5)*2.2;
+   const b=h*(arr[u]*(1-f)+arr[u+1]*f)+noise+2*Math.sin(i*.09)+1.4*Math.cos(i*.15);
+   top.push(b);c.lineTo(i,b)
+  }
+  c.lineTo(w,water+1);c.fillStyle=color;c.fill();
+  if(forest)for(let i=0;i<w;i+=1+Math.floor(rand()*3))if(top[i]<water-5)tree(i,top[i]+3,(.25+rand()*.85)*forest,color)
+ }
+ ridge([.47,.46,.32,.44,.28,.42,.36,.53,.45,.57,.50,.42,.5,.36,.38],'#94b8a6');
+ ridge([.49,.5,.56,.59,.61,.50,.41,.5,.46,.55,.62,.53,.56,.42,.52],'#6fa399');
+ ridge([.5,.66,.55,.45,.33,.41,.53,.5,.59,.64,.69,.66,.56,.5,.38],'#40837e',10);
+ ridge([.37,.42,.5,.57,.47,.57,.56,.62,.68,.66,.72,.74,.68,.6,.52],'#276660',16);
+ c.fillStyle=grad(water,h,['#9ecdbb','#78b4ad','#458f8c']);c.fillRect(0,water,w,h-water);
+ for(let i=0;i<640;i++){const py=water+rand()*(h-water),dx=rand()*w;c.fillStyle=rand()>.55?'#07585820':'#edf6db50';c.fillRect(dx,py,rand()*26,rand()*1.1)}
+ for(let i=0;i<70;i++){const py=water+rand()*(h-water);c.fillStyle='#ffe4a68a';c.fillRect(x+rand()*rad*1.6-rad,py,rand()*rad*.87,rand()*1.55)}
+ for(const side of [1,-1]){
+  const length=w*(side===1?.64:.153),clr=side===1?'#164c48':'#164f4a';
+  const xx=i=>side===1?i:w-i;
+  for(let i=0;i<length;i++){
+   const r=1-i/length,base=h*(.79+.13*r),a=xx(i);
+   const slope=Math.pow(r,1.5)*h*.205;
+   c.fillStyle=clr;c.fillRect(a,base-slope,2,Math.max(1,slope+2));
+   if(i%2===0&&r>.04)tree(a,base-slope+1,(rand()*.85+.28)*r*h*.24,clr)
+   c.fillStyle='#12494a50';c.fillRect(a,base+2,2,rand()*r*h*.22);
+  }
+ }
+ for(let i=0;i<6;i++){const px=w*(.929+.077*rand());tree(px,h+8,h*(.22+rand()*.37),'#103e40')}
+ // Subtle paper grain across the water and sky.
+ for(let i=0;i<w*h*.4;i++){c.fillStyle=rand()>.5?'#1c49460c':'#fffaea13';c.fillRect(rand()*w,rand()*h,1,1)}
+}
+function chart(canvas,points,now){
+ if(canvas.clientWidth<6||!canvas.clientHeight)return;
+ const {w,h,c}=prepare(canvas);
+ c.setLineDash([3,4]);c.strokeStyle='#dce5e1';c.lineWidth=1;
+ for(const pct of [.15,.5,.85]){c.beginPath();c.moveTo(0,Math.round(h*pct)+.5);c.lineTo(w,Math.round(h*pct)+.5);c.stroke()}
+ c.setLineDash([]);c.lineCap='round';
+ const n=Math.floor(w/5.2),step=w/n,groups=new Array(n).fill(null);
+ for(let p of points){
+   const i=n-1-Math.floor((now-p.t)*n/60000);
+   if(i<0||i>=n||!p.voice)continue;
+   if(groups[i]===null||groups[i].level<p.level)groups[i]=p
+ }
+ for(let i=0;i<n;i++){
+  const a=groups[i],size=a?Math.min(h*.46,Math.max(3,(a.level+13)*h*.016)):1;
+  c.strokeStyle=a?a.raised?'#d89345':'#3b9b82':'#c2d4ce';c.lineWidth=2.65;
+  c.beginPath();c.moveTo((i+.5)*step,h/2-size);c.lineTo((i+.5)*step,h/2+size);c.stroke();
+ }
+}
+function avatar(id){
+ const a=document.createElement('canvas');a.className='avatar';a.width=120;a.height=120;a.setAttribute('aria-hidden','true');
+ const c=a.getContext('2d');c.scale(2,2);
+ function el(x,y,r,s,col,rtn=0){c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,s,rtn,0,Math.PI*2);c.fill()}
+ const bg=['#d8ecf4','#f7e0d4','#d6eddd','#f5e5b9','#e5e0f6'][id],face=['#b17a55','#f7f2e5','#80b991','#efab56','#9281c4'][id],ink='#372f32';
+ c.fillStyle=bg;c.fillRect(0,0,60,60);
+ for(const s of [-1,1]){
+   if(id===0){el(30+14*s,21,8,8,face);el(30+14*s,21,4,4,'#744833')}
+   if(id===1){el(30+8*s,19,6.5,16,face,s*.19);el(30+8*s,17,3.3,10,'#e8b4a7',s*.19)}
+   if(id===2){el(30+11*s,23,9,10,face);el(30+11*s,23,6,6,'#e8f4e2')}
+   if(id>=3){c.fillStyle=face;c.beginPath();c.moveTo(30+18*s,30);c.lineTo(30+17*s,12);c.lineTo(30+3*s,22);c.fill()}
+ }
+ el(30,61,20,17,face);el(30,35,id===2?22:19,16.8,face);
+ if(id===0)el(30,40,9,7,'#ecd0ae');
+ for(const s of [-1,1]){
+  if(id===4)el(30+8*s,33,9,10,'#f9f4e7');
+  el(30+(id===2?11:8)*s,id===2?24:33,id===4?3.3:2.05,id===4?3.5:2.5,ink);
+  if(id!==4)el(30+13*s,38,3.4,1.85,id===0?'#d59779':'#e89782');
+ }
+ if(id===4)el(30,40,2.5,3.8,'#efa952');
+ else {if(id!==2)el(30,37.5,3,2,id===1?'#cb887b':ink);
+ c.strokeStyle=ink;c.lineWidth=1.5;c.lineCap='round';c.beginPath();c.moveTo(26,41);c.quadraticCurveTo(30,45,34,41);c.stroke()}
+ return a
+}
+
+return {icon,icons,landscape,avatar,chart};
+})();
+const $=id=>document.getElementById(id), show=(id,yes=true)=>$(id).hidden=!yes;
+const set=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
+const clock=ms=>[Math.floor(Math.ceil(ms/1000)/60),Math.ceil(ms/1000)%60].map(t=>String(Math.max(0,t)).padStart(2,'0')).join(':');
+const names=['Dad','Mum','Child 1','Child 2','Child 3'];
+const feelings=[['','Not shared'],['happy','Happy'],['calm','Calm'],['uneasy','Irritated'],['angry','Angry'],['break','Need a pause']];
+const feelingsNow=names.map(()=>'');
+const monitors=new VoiceMonitor();
+let mode='off',phase='',session=0,stream,context,source,analyser,buffer,tick,expiry,started,calStart,background=[],nextUpdate=0;
+let history=[],lastResult=null,enrollId=null,testing=false,trainStart=0,setupAfter=false,demoScene='',demoAt=0,trial=0,mutedText='';
+const live=()=>mode==='live',running=()=>live()||mode==='demo';
+const close=id=>$(id).close();
+function open(id){if(!$(id).open)$(id).showModal()}
+function note(s=''){set('feedback',s);show('feedback',!!s)}
+function title(a,b){set('headline',a);set('hint',b)}
+const cues=new Reminders(),bell=new Bell();
+let auxiliary=null,excludeUntil=0,guide=null,guideTick=null,roomMode=false,lock=null,wakeMessage='',wakeRetry=0,lastMinute=-1;
+let roomView=false;
+const dialogList=['talkBox','editDialog','helpBox','settings','train','scoreBox','pauseBox','soundBox','setup','consent'];
+const nightTime=()=>quietAt(new Date(),$('night').checked,$('from').value,$('to').value);
+const soundAllowed=()=>$('soundOn').checked&&!nightTime();
+const stored=loadRoom();
+let remember=!!stored,room=stored?.calibration||null,score=ratings(stored?.ratings);
+let trialRoom=null,roomNoise=null,reviewUntil=0,undoUntil=0,beforeVote=null,saveError='';
+if(stored){
+ for(const key of ['soundOn','night'])$(key).checked=stored[key];
+ for(const key of ['sensitivity','limit','from','to'])$(key).value=String(stored[key]);
+}
+const baseValue=()=>Number($('sensitivity').value);
+function persist(){
+ if(!remember)return;
+ const ok=saveRoom({calibration:room,ratings:score,sensitivity:baseValue(),
+    soundOn:$('soundOn').checked,night:$('night').checked,limit:Number($('limit').value),
+    from:$('from').value,to:$('to').value});
+ saveError=ok?'':'Browser storage unavailable. Changes may be lost on reload.';
+ if(!ok)note(saveError);
+}
+function settingsSummary(){
+ const n=score.helpful+score.late+score.falseAlarm;
+ set('currentThreshold','Live reminders start at +'+threshold(baseValue(),score)+' dB above typical speech, sustained for several seconds.');
+ set('ratingSummary',score.total?score.helpful+' helpful · '+score.late+' too late · '+score.falseAlarm+' false alarms · '+(score.total-n)+' unrated':'After an automatic reminder, tell us if it helped. Ratings are optional.');
+ $('resetRatings').disabled=!score.total;
+ set('saveStatus',saveError||(remember?'Saved in this browser':'Settings last until reload'));
+ show('forgetRoom',remember);
+ const tv=live()&&phase==='listen'&&monitors.snoozeUntil<=Date.now();
+ show('tv',tv);show('tvHint',tv)
+}
+function forget(){
+ if(!saveRoom(null)){
+  saveError='Could not remove saved settings. Check browser storage permissions.';
+  settingsSummary();note(saveError);return false
+ }
+ remember=false;room=null;trialRoom=null;monitors.candidateLevel=null;
+ saveError='';score=ratings();clearReview();$('remember').checked=false;
+ settingsSummary();refreshActions();return true
+}
+function renderReview(t=Date.now()){
+ show('review',live()&&!guide&&t<reviewUntil);
+ show('rated',live()&&!guide&&t<undoUntil);
+ show('guideFalse',live()&&guide?.type==='auto'&&t<reviewUntil)
+}
+function clearReview(){
+ reviewUntil=0;undoUntil=0;beforeVote=null;renderReview()
+}
+function startReview(){
+ clearReview();score={...score,total:score.total+1};reviewUntil=Infinity;
+ persist();renderReview()
+}
+function vote(answer){
+ const t=Date.now();
+ if(!live()||t>=reviewUntil)return;
+ beforeVote=score;score=rate(score,answer,baseValue());reviewUntil=0;undoUntil=t+12000;
+ const changed=score.adjustment!==beforeVote.adjustment;
+ set('thanks',changed?'Reminders adjusted to +'+threshold(baseValue(),score)+' dB.':'Thanks for the feedback.');
+ if(answer==='falseAlarm')snooze(60000,'False alarm dismissed');
+ renderReview();persist()
+}
+$('guideFalse').onclick=$('incorrect').onclick=()=>vote('falseAlarm');
+$('helpful').onclick=()=>vote('helpful');
+$('late').onclick=()=>vote('late');
+$('undo').onclick=()=>{
+ if(!beforeVote||Date.now()>=undoUntil)return;
+ score=beforeVote;beforeVote=null;undoUntil=0;reviewUntil=Date.now()+90000;
+ if(mutedText==='False alarm dismissed'&&monitors.snoozeUntil>Date.now())snooze(0,'');
+ renderReview();persist()
+};
+$('resetRatings').onclick=()=>{score=ratings();clearReview();settingsSummary();persist()};
+$('forgetRoom').onclick=()=>{if(forget())note('Saved room settings and feedback removed. Current controls last until reload.')};
+$('tv').onclick=()=>{close('settings');snooze(1800000,'TV time · microphone on')};
+$('pauseNow').onclick=askForPause;
+document.addEventListener('keydown',e=>{
+ if(e.code!=='Space'||e.repeat||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.isComposing||
+    $('pauseNow').hidden||guide||dialogList.some(id=>$(id).open)||
+    e.target?.closest?.('button, select, input, textarea, a:not(#viewLink), [contenteditable]'))return;
+ e.preventDefault();askForPause()
+});
+
+function displayOptions(){
+ const sound=$('soundOn').checked;
+ show('soundControls',sound);show('nightFields',$('night').checked);show('nightInfo',$('night').checked);
+ set('limitLabel',$('limit').value+'%');
+ set('nightInfo',$('from').value===$('to').value?'Set two different times to use quiet hours.':'Uses this device’s clock. The test buttons still play sound.');
+ set('soundState',!sound?'Visual only':nightTime()?'Quiet hours · visual only':'Gentle chime · 3 levels');
+ set('muteCaption',sound?'Mute chimes':'Enable chimes');
+ if(!sound)bell.stop();
+}
+function prepareAudio(){
+ if(live()){bell.arm(context);return context}
+ const C=window.AudioContext||window.webkitAudioContext;
+ if(!C)return null;
+ try{
+  if(!auxiliary||auxiliary.state==='closed')auxiliary=new C();
+  bell.arm(auxiliary);
+  if(auxiliary.state!=='running')auxiliary.resume().catch(()=>{});
+  return auxiliary
+ }catch{return null}
+}
+function freeOutput(){
+ bell.close();
+ if(auxiliary){auxiliary.close().catch(()=>{});auxiliary=null}
+ excludeUntil=0;
+}
+function playBell(stage,testing=false){
+ if((!soundAllowed()&&!testing)||document.hidden)return false;
+ const ac=prepareAudio();
+ if(!ac)return false;
+ const strike=()=>{
+  if(ac!==bell.ac||document.hidden||(!testing&&!soundAllowed()))return false;
+  const ok=bell.play(stage,Number($('limit').value));
+  if(ok&&live()){
+   // Do not count speaker output, echoes or the chime itself as new evidence.
+   excludeUntil=Date.now()+Math.ceil(BELL_LENGTH*1000)+700;
+   monitors.clearWindow();
+  }
+  return ok
+ };
+ if(ac.state==='running')return strike();
+ ac.resume().then(()=>{
+  if((testing&&$('soundBox').open)||(!testing&&guide))if(!strike())set(testing?'testResult':'guideNote','Sound unavailable. Check browser audio settings.');
+ }).catch(()=>set(testing?'testResult':'guideNote','Sound blocked. Allow sound for this tab.'));
+ return true;
+}
+function dropWake(){
+ const old=lock;lock=null;wakeMessage='';wakeRetry=0;
+ if(old)old.release().catch(()=>{});
+}
+async function askWake(){
+ if(!live()||!roomMode||lock||document.hidden)return;
+ const id=session;wakeRetry=Date.now()+60000;
+ if(!navigator.wakeLock){wakeMessage='Check sleep settings';wakeRetry=Infinity;return}
+ try{
+   const ticket=await navigator.wakeLock.request('screen');
+   if(!live()||session!==id||document.hidden||lock){ticket.release().catch(()=>{});return}
+   lock=ticket;wakeMessage='Screen awake';
+   ticket.addEventListener('release',()=>{
+    if(lock!==ticket)return;
+    lock=null;wakeMessage='Check sleep settings';wakeRetry=Date.now()+60000;
+   });
+ }catch{if(session===id)wakeMessage='Check sleep settings'}
+}
+function finishGuide(){
+ if(guideTick!==null){clearInterval(guideTick);guideTick=null}
+ if(guide?.type==='auto'&&reviewUntil===Infinity)reviewUntil=Date.now()+90000;
+ guide=null;bell.stop();renderReview();
+ if($('calm').open)close('calm');
+ if(mode==='off')freeOutput();
+}
+function dismissGuide(){
+ const example=guide?.type==='preview';
+ finishGuide();cues.dismiss(Date.now());
+ if(running()&&phase==='listen'&&!example){
+   if(monitors.snoozeUntil>Date.now()+60000)cues.dismiss(Date.now(),monitors.snoozeUntil-Date.now());
+   else snooze(60000,'Family reminder dismissed');
+ }
+}
+function paintGuide(){
+ if(!guide)return;
+ const now=Date.now(),age=now-guide.start;
+ if(age>=20000&&(guide.type!=='auto'||!cues.stage)){
+   finishGuide();return
+ }
+ const info=breath(Math.max(0,age));
+ $('orb').style.transform='scale('+(.73+info.expand*.27)+')';
+ set('direction',info.up?'Breathe in':'Breathe out');set('ticks',String(info.seconds));
+ if(guide.error)return;
+ const message=age<10000?'Breathe at your own pace.':age<20000?'Let your hands and shoulders relax.':
+   guide.stage<3?'Give each other a moment.':'Come back when everyone feels ready.';
+ set('guideNote',message+(!soundAllowed()?' · Visual only':''));
+}
+function showGuide(stage,type){
+ if(!guide){
+  guide={type,start:Date.now(),stage,error:false};
+  if(live()&&type==='auto')startReview();
+  renderReview();open('calm');guideTick=setInterval(paintGuide,120);
+ }
+ guide.stage=stage;
+ const msg=[
+   ['Let’s pause together','Put the conversation on hold for a moment.'],
+   ['Give each other space','Relax your jaw and lower your shoulders.'],
+   ['Take a little break','When you’re ready, let one person speak at a time.']
+ ][stage-1];
+ set('calmTitle',msg[0]);set('activity',msg[1]);
+ set('guideSource',(type==='preview'?'Preview · ':mode==='demo'?'Demo · ':'')+(live()?'Microphone on':'Microphone off'));
+ show('guideStop',live());show('exitPreview',!live()&&(type==='preview'||mode==='demo'));
+ set('exitPreview',type==='preview'?'End preview':'End demo');
+ show('guideTalk',type!=='preview'&&mode!=='demo');
+ set('guideTalkLabel',live()?'Talk it through · stop mic':'Talk it through');
+ show('guideReset',type!=='preview');set('dismiss',type==='preview'?'Close preview':live()||mode==='demo'?'Dismiss for 1 min':'Close guide');
+ show('dismiss',type!=='preview'||live());
+ const played=playBell(stage);
+ guide.error=soundAllowed()&&!played;
+ if(guide.error)set('guideNote','Chime unavailable. Check the speaker and browser audio settings.');
+ paintGuide()
+}
+function guideForVoice(r,t){
+ if(!running()||phase!=='listen'||document.hidden||t<excludeUntil||monitors.training)return;
+ if(dialogList.some(d=>$(d).open)||guide&&guide.type!=='auto')return;
+ const stage=cues.step(t,r,options().threshold);
+ if(stage)showGuide(stage,'auto');
+}
+function askForPause(){
+ if(guide||mode==='request'||pause!=='idle'||document.hidden||$('talkBox').open)return;
+ if(live()&&phase!=='listen')return;
+ cues.dismiss(Date.now());showGuide(1,'manual');
+}
+function previewAlert(){
+ if($('soundBox').open)close('soundBox');
+ if(guide||mode==='request')return;
+ cues.dismiss(Date.now(),23000);showGuide(1,'preview');
+}
+function soundPanel(){
+ displayOptions();set('testResult','');open('soundBox')
+}
+function testTone(stage){
+ set('testResult',playBell(stage,true)?(stage===3?'Testing your maximum volume.':'Testing the first chime.'):'Sound unavailable. Check the browser and laptop speakers.')
+}
+$('soundBtn').onclick=soundPanel;
+$('soundBox').addEventListener('close',()=>{if(!guide){bell.stop();if(mode==='off')freeOutput()}});
+$('testSoft').onclick=()=>testTone(1);$('testMax').onclick=()=>testTone(3);
+$('limit').oninput=()=>{bell.stop();displayOptions()};
+$('limit').onchange=persist;
+for(const id of ['soundOn','night','from','to'])$(id).onchange=()=>{displayOptions();persist()};
+$('guideTest').onclick=$('preview').onclick=previewAlert;
+$('guideStop').onclick=()=>stop();
+$('exitPreview').onclick=()=>{if(guide?.type!=='preview'&&mode==='demo')stop();else finishGuide()};
+$('guideReset').onclick=()=>{dismissGuide();openPause()};
+$('muteNow').onclick=()=>{
+ $('soundOn').checked=!$('soundOn').checked;
+ displayOptions();persist();if(guide)guide.error=false;paintGuide()
+};
+$('calm').addEventListener('cancel',e=>{e.preventDefault();dismissGuide()});
+$('dismiss').onclick=dismissGuide;
+$('length').onchange=()=>{
+ $('allAgree').checked=false;$('allow').disabled=true;show('rememberRow',$('length').value==='room');
+ show('shortSave',remember&&$('length').value==='short');
+ set('durationHelp',$('length').value==='room'?'The microphone stays on while this tab is visible. The app will try to keep the screen awake. Stop before guests arrive.':'Listening ends after 15 minutes or when this tab is hidden.');
+};
+displayOptions();
+
+function memberRow(i,setup=false){
+ const row=document.createElement('div');row.className='person';
+ const label=document.createElement('div');label.className='name';label.textContent=names[i];if(!setup)label.id='name'+i;
+ row.append(avatar(i),label);return row;
+}
+function buildFamily(){
+ $('members').replaceChildren();
+ names.forEach((name,i)=>{
+  const row=memberRow(i),menu=document.createElement('select');
+  menu.setAttribute('aria-label',name+' check-in');
+  for(const [value,caption] of feelings)menu.add(new Option(caption,value));
+  menu.value=menu.dataset.mood=feelingsNow[i];
+  menu.onchange=()=>{feelingsNow[i]=menu.dataset.mood=menu.value;checkIns();
+   if(['angry','break'].includes(menu.value))askForPause()};
+  row.append(menu);$('members').append(row);
+ });
+ profileLabels();checkIns()
+}
+function checkIns(){
+ set('count',feelingsNow.filter(Boolean).length+' of 5 shared');
+ const pause=feelingsNow.includes('break'),angry=feelingsNow.includes('angry');
+ show('need',pause||angry);
+ set('needText',pause?'Someone has asked for a pause. Give each other space and agree when to return.':roomView?'Would a few quiet minutes together help?':'Someone shared that they feel angry. Would a few quiet minutes help?');
+}
+function profileLabels(){
+ names.forEach((name,i)=>{
+   const label=$('name'+i);label.textContent=name;
+   if(monitors.profiles.has(i)){const small=document.createElement('small');small.textContent='Voice added';label.append(small)}
+ });
+ const n=monitors.profiles.size;
+ if(!n&&mode!=='demo')$('only').checked=false;
+ set('profileCount',n?n+' of 5 added for this session':'Optional, for this session only');
+ set('profiles',n?'Manage':'Set up');
+}
+function editNames(){
+ $('fields').replaceChildren();
+ names.forEach((name,i)=>{
+  const label=document.createElement('label'),field=document.createElement('input');
+  field.value=name;field.maxLength=16;field.required=true;field.autocomplete='off';
+  field.setAttribute('aria-label','Person '+(i+1));label.append(avatar(i),field);$('fields').append(label)
+ });
+ set('editError','');open('editDialog');
+}
+$('editForm').onsubmit=e=>{
+ e.preventDefault();
+ const next=[...$('fields').querySelectorAll('input')].map(f=>f.value.trim());
+ if(next.some(v=>!v)||new Set(next.map(v=>v.toLowerCase())).size<names.length){set('editError','Give each person a different name.');return}
+ next.forEach((v,i)=>{if(v!==names[i]){names[i]=v;feelingsNow[i]='';monitors.forget(i)}});
+ buildFamily();close('editDialog');resetOutput();
+};
+$('edit').onclick=editNames;$('clear').onclick=()=>{feelingsNow.fill('');buildFamily()};
+icons();buildFamily();
+for(const key of ['editDialog','helpBox','settings','train','scoreBox','pauseBox','soundBox']){
+  const end=document.createElement('button');end.type='button';end.className='micStop';end.hidden=true;
+  end.textContent='Microphone on · Stop listening';
+  end.onclick=()=>{close(key);stop()};
+  $(key).append(end);
+}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('help').onclick=()=>open('helpBox');
+function badge(which,label,css=''){
+ const b=$('mode');b.className='badge '+css;b.innerHTML=icon(which);b.append(document.createTextNode(label));
+}
+function progress(p){show('progress',p!==null);$('progressFill').style.width=clip(100*p,0,100)+'%'}
+function refreshActions(){
+ const off=mode==='off',demo=mode==='demo';
+ const ready=off&&pause!=='active',quick=ready&&remember&&!!room;
+ show('start',ready);show('demo',ready);show('stop',!off);show('quickStart',quick);
+ $('start').className=quick?'ghost':'light';set('startText',quick?'Options':'Start listening');
+ if(quick)title('Living room ready','Ask everyone first. The mic stays on while this tab is visible. Stop for guests.');
+ else if(ready&&roomView)title('Let’s take a moment','Anyone can press Space for a pause. Start listening for automatic reminders.');
+ else if(ready)title('Ready to listen','A gentle chime and a breathing guide can help everyone pause when voices stay raised.');
+ const manual=ready||live()&&phase==='listen';
+ show('pauseNow',manual);show('preview',demo);
+ show('talk',manual);set('talkLabel',live()?'Talk it through · stop mic':'Talk it through');
+ show('roomFilters',roomView&&pause==='idle');
+ if(pause==='active')title('Taking a break','Check back at '+checkBack(until)+'. The microphone is off.');
+ settingsSummary();
+ show('laugh',running()&&phase==='listen');show('demoPanel',demo);
+ for(const key of ['editDialog','helpBox','settings','train','scoreBox','pauseBox','soundBox']){
+   const b=$(key).querySelector('.micStop');
+   if(b)b.hidden=!live();
+ }
+ set('stopText',demo?'End demo':mode==='request'?'Cancel':'Stop listening');
+ if(live())badge('mic',roomMode?'Living room · mic on':'Listening','live');
+ if(demo)badge('play','Demo · mic off','demo');
+ if(mode==='request')badge('mic','Permission requested');
+ if(off)badge('micOff','Microphone off');
+ $('preview').disabled=pause==='active'||mode==='request'||(live()&&phase!=='listen');
+ $('guideTest').disabled=$('preview').disabled;
+ $('testSoft').disabled=$('testMax').disabled=mode==='request'||(live()&&phase!=='listen');
+ $('recal').disabled=!live()||!!monitors.training;
+ $('only').disabled=!monitors.profiles.size&&!demo;
+ set('onlyHint',demo?'Demo uses simulated matches.':monitors.profiles.size?'Unmatched speech will be left out. This may help with TV dialogue.':'Add a voice profile first. This can help when a TV is on.');
+ sticky();
+}
+function sticky(){
+ const outside=$('stop').getBoundingClientRect().bottom<4;
+ show('liveBar',live()&&outside);
+}
+window.addEventListener('scroll',sticky,{passive:true});
+function fit(){landscape($('mountains'));chart($('graph'),history,Date.now());sticky()}
+if(window.ResizeObserver){
+ const resize=new ResizeObserver(fit);resize.observe(document.querySelector('.scene'));resize.observe(document.querySelector('.plot'));
+}else window.addEventListener('resize',fit);
+fit();
+function resetOutput(){
+ cues.clear();lastResult=null;history=[];for(const id of ['speaker','level','pitch'])set(id,'—');
+ set('basis','vs. usual speech');set('pitchBasis','vs. usual speech');show('wrong',false);show('prompt',false);
+ set('empty','Waiting for speech');show('empty');chart($('graph'),[],Date.now());
+}
+function cleanUp(){
+ if(tick)clearInterval(tick);if(expiry)clearTimeout(expiry);
+ stream?.getTracks().forEach(t=>t.stop());stream=null;
+ source?.disconnect();source=null;analyser?.disconnect();analyser=null;
+ context?.close().catch(()=>{});context=null;
+ buffer?.fill(0);buffer=null;
+}
+function stop(msg=''){
+ session++;mode='off';phase='';setupAfter=false;roomMode=false;
+ clearReview();trialRoom=null;finishGuide();freeOutput();dropWake();cues.clear();cleanUp();
+ monitors.profiles.clear();monitors.reset();background=[];enrollId=null;mutedText='';
+ for(const d of ['setup','train','settings','soundBox'])if($(d).open)close(d);
+ $('setupList').replaceChildren();$('only').checked=false;$('meAgree').checked=false;$('allAgree').checked=false;
+ set('clock','');set('laughText','Just laughing');progress(null);note(msg);profileLabels();resetOutput();refreshActions();
+}
+function consent(after=false){
+ setupAfter=after;$('remember').checked=remember;$('length').onchange();$('allAgree').checked=false;$('allow').disabled=true;open('consent')
+}
+$('start').onclick=()=>consent();
+$('allAgree').onchange=()=>$('allow').disabled=!$('allAgree').checked;
+$('stop').onclick=$('quickStop').onclick=()=>stop();
+window.addEventListener('pagehide',()=>stop());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode!=='off'||guide||auxiliary))stop('Session closed when this tab was hidden. All voice profiles were erased.')});
+function calibrate(reuse=false){
+ trialRoom=reuse&&remember&&roomMode?room:null;roomNoise=null;
+ if(roomMode&&!trialRoom&&remember){room=null;persist()}
+ clearReview();
+ cues.clear();bell.stop();monitors.reset();resetOutput();background=[];phase='quiet';calStart=Math.max(Date.now(),excludeUntil);nextUpdate=0;progress(0);note();
+ title(trialRoom?'Keep quiet for 2 seconds':'Keep quiet for 4 seconds',trialRoom?'Checking the saved room levels before you speak.':'Let the microphone measure the background sound in the room.');
+ refreshActions()
+}
+async function startMic(quick=false){
+ if(mode!=='off'||pause==='active'||document.hidden)return;
+ if(quick){
+   if(!remember||!room||$('consent').open)return;
+   setupAfter=false;$('length').value='room';
+ }else if(!$('consent').open||!$('allAgree').checked)return;
+ roomMode=$('length').value==='room';note();
+ if(!quick&&roomMode){
+   if(remember&&!$('remember').checked&&!forget())return;
+   if(!remember&&$('remember').checked)score=ratings();
+   remember=!!$('remember').checked;
+ }
+ if($('consent').open)close('consent');
+ $('allAgree').checked=false;$('allow').disabled=true;
+ freeOutput();mode='request';refreshActions();
+ title('Allow microphone access','Use the microphone permission in your browser to begin.');
+ const id=++session;
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!navigator.mediaDevices?.getUserMedia||!C)throw Error('Open the secure site directly in a browser with microphone support.');
+  const ac=new C();context=ac;
+  const ready=ac.resume().catch(()=>false);
+  const mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:false},video:false});
+  if(id!==session||document.hidden){mic.getTracks().forEach(t=>t.stop());if(id===session)stop();return}
+  stream=mic;
+  stream.getAudioTracks()[0].addEventListener('ended',()=>{if(id===session)stop('Microphone disconnected. Voice profiles were erased.')});
+  if(!roomMode)expiry=setTimeout(()=>{if(id===session)stop('The 15-minute session ended. Voice profiles were erased.')},900000);
+  await ready;if(id!==session)return;
+  if(ac.state!=='running')throw Error('The browser paused microphone access. Try again in a separate tab.');
+  const hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),lp2=ac.createBiquadFilter();
+  hp.type='highpass';hp.frequency.value=82;
+  for(const b of [lp,lp2]){b.type='lowpass';b.frequency.value=4500}
+  source=ac.createMediaStreamSource(mic);analyser=ac.createAnalyser();
+  analyser.fftSize=Math.max(512,2**Math.ceil(Math.log2(512*ac.sampleRate/12000)));
+  buffer=new Float32Array(analyser.fftSize);source.connect(hp).connect(lp).connect(lp2).connect(analyser);
+  mode='live';started=Date.now();bell.arm(ac);if(roomMode)askWake();calibrate(true);tick=setInterval(()=>{
+   if(id!==session)return;
+   try{listen(Date.now())}catch{stop('Audio analysis stopped. Please try a new session.')}
+  },50)
+ }catch(e){
+  if(id!==session)return;
+  const reason={NotAllowedError:'Permission was blocked. Open the site directly and allow the microphone in browser settings.',NotFoundError:'No microphone was found. Connect a microphone and try again.',NotReadableError:'The microphone is in use or unavailable. Close other audio apps and try again.'};
+  stop(reason[e.name]||e.message||'The microphone could not start. Try the demo.');
+ }
+}
+$('allow').onclick=()=>startMic();
+$('quickStart').onclick=()=>startMic(true);
+function listen(t){
+ if(!live())return;
+ if((!roomMode&&t-started>=900000)||document.hidden||context.state!=='running'){stop('Session ended. All voice profiles were erased.');return}
+ if(roomMode&&!lock&&t>=wakeRetry)askWake();
+ if(lastMinute!==Math.floor(t/60000)){lastMinute=Math.floor(t/60000);displayOptions()}
+ set('clock',roomMode?wakeMessage||'Until stopped':clock(900000-t+started)+' left');
+ if(t<excludeUntil)return;
+ analyser.getFloatTimeDomainData(buffer);
+ const f=extractFrame(buffer,context.sampleRate,monitors.noise);
+ if(phase==='quiet'){
+  const duration=trialRoom?2000:4000;
+  background.push(f.db);progress((t-calStart)/duration);
+  if(t-calStart>=duration){
+    const floor=clip(q(background,.65),-82,-28);
+    if(trialRoom&&!matchesRoom(trialRoom,floor)){
+      room=null;trialRoom=null;persist();
+      title('Two more quiet seconds','The room sounds different. Refreshing its levels automatically.');return
+    }
+    monitors.noise=roomNoise=floor;background=[];
+    monitors.candidateLevel=trialRoom?.level??null;
+    phase='normal';calStart=t;progress(0);
+    title('Talk as usual',trialRoom?'Checking the volume with a few words. No need to add voice profiles.':'Take turns speaking normally. The bar fills when clear speech comes through.');
+  }
+  return;
+ }
+ monitors.observe(f,t);
+ if(phase==='normal'){
+  if(monitors.baseline){
+    phase='listen';progress(null);note();
+    if(roomMode&&remember){
+      room=calibration(roomNoise,monitors.baseline.level);persist();
+      if(!room)note('Room levels were too close to background noise or too loud to reuse. Try recalibrating in Sound filters.');
+    }
+    trialRoom=null;refreshActions();
+    if(setupAfter){setupAfter=false;listProfiles()}
+  }else{
+   if(trialRoom&&monitors.candidateLevel===null){
+     trialRoom=null;room=null;persist();
+     title('Keep talking normally','The voice level changed. Finishing a fresh measurement.');
+   }
+   progress(monitors.learn.length/(trialRoom?24:65));
+   if(t-calStart>20000)note('Still learning. Move closer, turn down other sounds and speak in full sentences. Check the selected microphone if the bar stays empty.');
+   return;
+  }
+ }
+ if(monitors.training){
+  const sample=monitors.training.voices,n=sample.length,target=testing?48:85;
+  $('trainBar').style.width=clip(n/target*100,0,100)+'%';
+  set('trainNote',Math.floor(n/target*100)+'% of sample collected · '+clock(trainStart+30000-t)+' left');
+  if(n>=target||t-trainStart>30000){
+   let result='Too little consistent speech. Try again with one person speaking clearly.';
+   if(testing&&n>=target){
+    const guess=movingVoice(sample)?recognize(sample,monitors.profiles):null;
+    result=guess===enrollId?'Test matched '+names[enrollId]+'. Try a second sentence from a different seat.':
+      'No reliable match for '+names[enrollId]+'. Try a quieter spot, or remove this profile and add it again.';
+   }else if(!testing&&n>=target&&monitors.fitProfile()){
+    result='Voice profile added for '+names[enrollId]+'. Use Test with a different sentence to check the match.';
+   }
+   monitors.endProfile();close('train');profileLabels();refreshActions();
+   listProfiles(result);enrollId=null;
+  }
+  return;
+ }
+ if(t<nextUpdate)return;nextUpdate=t+200;
+ display(monitors.evaluate(t,options()),t);
+}
+function options(){return {threshold:mode==='demo'?baseValue():threshold(baseValue(),score),matchedOnly:$('only').checked}}
+const regularText=$('sampleText').textContent,regularExplain=$('trainExplain').textContent;
+function prepareSample(i,test){
+  close('setup');enrollId=i;testing=test;
+  set('trainTitle',(test?'Test voice · ':'Add voice · ')+names[i]);
+  set('trainExplain',test?'This checks a fresh sentence against your temporary profile. The test does not change the profile or keep the audio.':regularExplain);
+  set('sampleText',test?'“I can see a little boat on the lake. The water is still, and a few birds are flying over the hills.”':regularText);
+  set('begin',test?'Test my voice':'Start my sample');
+  $('meAgree').checked=false;$('begin').disabled=true;
+  show('trainBefore');show('trainLive',false);open('train');
+}
+function listProfiles(message){
+ const ready=live()&&phase==='listen';
+ $('setupList').replaceChildren();
+ set('setNote',message||'Add one voice at a time while others listen quietly. Each profile is removed when the microphone stops.');
+ show('endSession',live());
+ if(!ready){
+  const go=document.createElement('button');go.className='solid wide';
+  if(mode==='off'||mode==='demo'){
+   set('setNote','Start a live session and finish the room calibration first. Each person can then add their own voice.');
+   go.textContent=mode==='demo'?'End demo and set up':'Start setup';
+   go.onclick=()=>{close('setup');if(mode==='demo')stop();consent(true)};
+  }else{
+   set('setNote','Finish the on-screen setup first. Voice profiles will open when the room is ready.');
+   go.textContent='Continue setup';go.onclick=()=>{setupAfter=true;close('setup')};
+  }
+  $('setupList').append(go);
+ }else names.forEach((n,i)=>{
+   const row=memberRow(i,true);
+   const button=document.createElement('button'),added=monitors.profiles.has(i);
+   button.textContent=added?'Remove':'Add voice';button.className=added?'outline':'solid';button.setAttribute('aria-label',button.textContent+' · '+n);
+   button.onclick=()=>{
+     if(added){monitors.forget(i);profileLabels();resetOutput();refreshActions();listProfiles('Voice profile removed.');return}
+     prepareSample(i,false);
+   };
+   if(added){
+    const check=document.createElement('button');check.textContent='Test';check.className='solid';
+    check.setAttribute('aria-label','Test voice · '+n);check.onclick=()=>prepareSample(i,true);row.append(check);
+   }
+   row.append(button);$('setupList').append(row)
+ });
+ open('setup');
+}
+$('profiles').onclick=()=>listProfiles();
+$('endSession').onclick=$('cancelAll').onclick=()=>stop();
+$('meAgree').onchange=()=>$('begin').disabled=!$('meAgree').checked;
+$('begin').onclick=()=>{
+ if(!$('meAgree').checked||enrollId===null||!live())return;
+ monitors.startProfile(enrollId);trainStart=Date.now();$('trainBar').style.width='0%';
+ resetOutput();title(testing?'Testing a voice':'Learning a voice','One person should speak at a time.');
+ set('trainNote','Listening for clear speech…');show('trainBefore',false);show('trainLive')
+};
+$('train').onclose=()=>{if(monitors.training)monitors.endProfile();enrollId=null};
+$('roomFilters').onclick=$('filters').onclick=()=>{refreshActions();open('settings')};
+$('recal').onclick=()=>{close('settings');if(live())calibrate()};
+$('only').onchange=()=>{monitors.clearWindow();resetOutput();if(mode==='demo')chooseScene(demoScene)};
+$('sensitivity').onchange=()=>{
+ score={...score,adjustment:0,trend:0};beforeVote=null;undoUntil=0;
+ $('only').onchange();renderReview();persist();settingsSummary()
+};
+const messages={
+ quiet:['Listening for voices','Quiet moments and many background sounds are left out of the voice meter.'],
+ talk:['Usual conversation','Speech is close to the reference level. Check in any time, even when the room sounds quiet.'],
+ rising:['Voices are louder','A brief change can happen during lively conversation. Waiting to see if it lasts.'],
+ prompt:['Time to check in?','Voices have stayed louder than usual. Ask how everyone feels before deciding to pause.'],
+ mixed:['Sound is unclear','Several sounds may be overlapping. Let one person speak at a time.'],
+ unmatched:['No clear match','The matched voices filter is on. Waiting for a familiar voice before showing levels.'],
+ bursts:['Possible laughter','Short, repeated bursts can be playful. Automatic reminders are on hold for a moment.'],
+ muted:['Reminders paused','Check-ins and requests for a break are still available.']
+};
+function signed(n){return (Math.round(n)>0?'+':'')+Math.round(n)}
+function display(r,t,notify=true){
+ if(notify)guideForVoice(r,t);
+ lastResult=r;renderReview(t);
+ const muted=r.state==='muted';
+ if(roomView&&live()&&(r.state==='talk'||r.state==='quiet')){
+   title('One voice at a time','Anyone can press Space to pause. Give each other time to finish.');
+ }else title(...messages[r.state]);
+ if(muted)set('hint',mutedText+' · '+clock(monitors.snoozeUntil-t)+' left. Anyone can still ask for a pause.');
+ set('laughText',muted?'Resume reminders':'Just laughing');
+ show('wrong',live()&&r.voice&&r.id!==null);show('prompt',r.state==='prompt'&&(!live()||(!guide&&t>=reviewUntil&&t>=undoUntil)));
+ set('speaker',r.id!==null&&r.voice?(live()?names[r.id]+'?':'Demo voice '+(r.id+1)):r.state==='mixed'?'Unclear':r.state==='unmatched'?'Unknown':r.voice?(monitors.profiles.size?'Unknown':'Unassigned'):'—');
+ set('level',r.voice?signed(r.level)+' dB':'—');
+ set('pitch',r.voice?signed(100*(Math.pow(2,r.pitch/12)-1))+'%':'—');
+ set('basis',r.id!==null&&r.voice?'vs. own voice':'vs. usual speech');set('pitchBasis',$('basis').textContent);
+ history.push({t,voice:r.voice,level:r.level,raised:r.level>=options().threshold});
+ history=history.filter(p=>p.t>=t-60000);
+ show('empty',!history.some(p=>p.voice));
+ set('empty',r.state==='mixed'?'Unclear sound skipped':r.state==='bursts'?'Short bursts skipped':muted?'Reminders paused':r.gate?'Waiting for a match':'Waiting for speech');
+ if(!roomView)chart($('graph'),history,t)
+}
+function snooze(ms,reason){
+ if(guide)finishGuide();cues.dismiss(Date.now(),ms);
+ const t=Date.now();mutedText=reason;monitors.ignore(t,ms);
+ display(monitors.evaluate(t,options()),t);
+}
+$('laugh').onclick=()=>snooze(monitors.snoozeUntil>Date.now()?0:30000,'You selected “Just laughing”');
+$('falseAlarm').onclick=()=>snooze(30000,'False alarm dismissed');
+$('wrong').onclick=()=>{if(lastResult?.id!=null){snooze(6000,'Match cleared');note('The match was cleared. If it happens again, remove the profile and add a new sample.')}};
+const scenarios=[['talk','Conversation'],['noise','Kitchen noise'],['laugh','Laughter'],['loud','Raised voices'],['overlap','Overlapping voices']];
+function fakeFrame(i,scenario){
+ // Generated features for the demo only. No oscillator, playback or microphone.
+ const voice=scenario!=='noise'&&scenario!=='overlap'&&(scenario==='laugh'?i%5<3:i%13<10);
+ const raised=scenario==='loud',person=raised?1:0;
+ const db=(voice?-32:-58)+(raised?14:scenario==='laugh'?10:scenario==='noise'?30:0)+Math.sin(i*.65)*3.2;
+ return {voice,db,hz:voice?(person?160:126)*(raised?1.17:1)+Math.sin(i*.45)*7:0,
+   cep:voice?Array.from({length:13},(_,k)=>Math.sin(i*(.41+k*.04)+k)*2.9+person*3):null,mixed:scenario==='overlap'}
+}
+const demos=new Map([0,1].map(i=>{const f=Array.from({length:85},(_,j)=>fakeFrame(j,i?'loud':'talk')).filter(v=>v.voice);
+ const p=describe(f);p.level=-31;p.hz=i?160:126;return [i,p]}));
+function simulate(t,notify=true){
+ const f=fakeFrame(trial++,demoScene);
+ monitors.observe(f,t);
+ if(trial%4===0){
+   const prior=monitors.profiles;monitors.profiles=demos;
+   const result=monitors.evaluate(t,options());monitors.profiles=prior;display(result,t,notify)
+ }
+}
+function chooseScene(key){
+ if(guide)finishGuide();cues.clear();demoScene=key;demoAt=Date.now();trial=0;monitors.reset();monitors.baseline=demos.get(0);
+ for(const button of $('examples').children){
+  const selected=button.dataset.key===key;button.classList.toggle('chosen',selected);button.setAttribute('aria-pressed',String(selected))
+ }
+ resetOutput();
+ for(let i=0;i<120;i++)simulate(demoAt-6000+i*50,false);
+}
+for(const [key,name] of scenarios){
+ const btn=document.createElement('button');btn.textContent=name;btn.dataset.key=key;btn.onclick=()=>chooseScene(key);$('examples').append(btn)
+}
+$('demo').onclick=()=>{
+ if(mode!=='off')return;
+ prepareAudio();note();mode='demo';phase='listen';refreshActions();
+ chooseScene('talk');tick=setInterval(()=>simulate(Date.now()),50);
+}
+let points=0;
+function drawPoints(){
+ set('total',points+' / 50');$('bar').style.width=Math.min(100,points*2)+'%';show('goal',points>=50)
+}
+document.querySelectorAll('[data-value]').forEach(b=>b.onclick=()=>{points+=Number(b.dataset.value);drawPoints()});
+$('newGame').onclick=()=>open('scoreBox');
+$('erasePoints').onclick=()=>{points=0;drawPoints();close('scoreBox')};
+// A pause and a conversation guide never start (or restart) the microphone.
+let pause='idle',duration=5,until=0,pauseTick;
+let talkStep=0,otherTurn=false,returning=false;
+function resetTalk(){
+ talkStep=0;otherTurn=false;returning=false;$('sampleTopic').value='own'
+}
+function drawTalk(){
+ const item=promptFor(talkStep,$('sampleTopic').value,otherTurn);
+ set('talkRole','Step '+(talkStep+1)+' of 3 · '+item.role);
+ set('talkTitle',item.title);set('talkPrompt',item.prompt);set('talkTip',item.tip);
+ set('talkNext',item.next);show('switchTurns',talkStep===1);
+ show('talkBack',talkStep>0||otherTurn);
+ $('stepMarks').dataset.step=String(talkStep);
+ $('talkBox').scrollTop=0
+}
+function beginTalk(resume=false){
+ if(pause==='active'||mode==='request')return;
+ const keep=resume&&returning;
+ pause='idle';if($('pauseBox').open)close('pauseBox');
+ if(!keep)resetTalk();
+ returning=false;
+ stop();$('profiles').disabled=false;drawPause();drawTalk();open('talkBox')
+}
+function exitTalk(){
+ close('talkBox');resetTalk();refreshActions()
+}
+$('talk').onclick=$('guideTalk').onclick=()=>beginTalk();
+$('returnTalk').onclick=()=>beginTalk(true);
+$('sampleTopic').onchange=()=>{otherTurn=false;talkStep=0;drawTalk()};
+$('talkNext').onclick=()=>{
+ if(talkStep===2){exitTalk();return}
+ talkStep++;drawTalk()
+};
+$('switchTurns').onclick=()=>{
+ otherTurn=true;talkStep=0;drawTalk();$('talkNext').focus?.()
+};
+$('talkBack').onclick=()=>{
+ if(talkStep>0)talkStep--;
+ else {otherTurn=false;talkStep=1}
+ drawTalk()
+};
+$('leaveTalk').onclick=exitTalk;
+$('talkBox').addEventListener('cancel',e=>{e.preventDefault();exitTalk()});
+$('talkRest').onclick=()=>{returning=true;close('talkBox');startBreak(5)};
+function drawPause(){
+ const idle=pause==='idle',active=pause==='active';
+ show('lengths',idle);show('pauseEnd',active);show('reconnect',pause==='done');show('pausePrivacy',idle);
+ show('timer',pause!=='done');show('returnTime',active);
+ set('timer',clock(active?until-Date.now():duration*60000));
+ if(active)set('returnTime','Check back at '+checkBack(until));
+ set('pauseStart',idle?'Start pause':active?'Keep timer running':'Finish for now');
+ set('returnTalk',returning?'Continue our talk':'Talk it through');
+ set('pauseTitle',idle?'Take a reset':active?'Taking a break':'Ready to reconnect?');
+ set('pauseHelp',idle?'Choose a time to check in again.':active?'Give each other space. The microphone is off.':'The microphone is off. Take turns only when everyone feels ready.');
+ $('reset').innerHTML=icon('pause')+(active?'Pause '+clock(until-Date.now()):idle?'Take a reset':'Reconnect');
+}
+function openPause(){if(guide)dismissGuide();drawPause();open('pauseBox')}
+$('noticePause').onclick=$('reset').onclick=$('promptReset').onclick=openPause;
+$('lengths').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ duration=Number(b.dataset.min);for(const x of $('lengths').children)x.classList.toggle('chosen',x===b);drawPause()
+});
+function finishPause(){
+ clearInterval(pauseTick);pause='done';drawPause();
+ if(!$('pauseBox').open)openPause()
+}
+function startBreak(minutes){
+ clearInterval(pauseTick);pause='active';until=Date.now()+minutes*60000;
+ stop();title('Taking a break','Check back at '+checkBack(until)+'. The microphone is off.');
+ $('profiles').disabled=true;openPause();
+ pauseTick=setInterval(()=>{if(Date.now()>=until)finishPause();else drawPause()},1000)
+}
+$('moreTime').onclick=()=>startBreak(5);
+$('pauseEnd').onclick=finishPause;
+$('pauseStart').onclick=()=>{
+ if(pause==='active'){close('pauseBox');return}
+ if(pause==='done'){close('pauseBox');return}
+ resetTalk();startBreak(duration)
+};
+$('pauseBox').addEventListener('close',()=>{
+ if($('pauseBox').open||pause==='active')return;
+ if(pause==='done'){pause='idle';resetTalk();drawPause()}
+ if(mode==='off'){$('profiles').disabled=false;refreshActions()}
+});
+function chooseView(){
+ roomView=window.location?.hash==='#room'||(window.location?.protocol==='file:'&&!window.location.hash);
+ document.body?.classList.toggle('roomView',roomView);
+ set('pageTitle',roomView?'Living room':'Conversation monitor');
+ set('viewName',roomView?'Dashboard':'Room view');
+ $('viewLink').setAttribute('href',roomView?'#dashboard':'#room');
+ checkIns();refreshActions();fit()
+}
+window.addEventListener('hashchange',chooseView);
+chooseView();
+
+
+})();
+</script>
+</body></html>

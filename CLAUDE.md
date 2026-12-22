@@ -153,6 +153,13 @@ Machine-specific (exists only on the original Windows/WSL PC, not in git):
   Surfaces: `/products/#blitzmath` (section `#new`), `/lab/#shipped`, `blog/posts/blitzmath-realtime-classroom-game.html`,
   the hub row "New in autumn 2026" in `partials/side-projects.html`, `resume/index.html#reference`, one bullet in
   `cv/print/index.html`, `chatbot/config.py`. Facts: the brand-voice skill and BlitzMath's `docs/STATUS.md`.
+- `tools/` is Janaka's private workbench: self-contained single-file HTML tools for personal use. `tools/index.html`
+  lists them (hand-written cards, client-side filter). It is deliberately invisible: `noindex, nofollow`,
+  `Disallow: /tools/` in `robots.txt`, `^tools/` in `content/site.json` `exclude`, no entry in `partials/site-nav.html`,
+  and nothing in the sitemap, feed, llms.txt, public JSON or WebMCP. A new tool = drop a kebab-case `.html` file in
+  `tools/` and add one `<article class="card item">` to `tools/index.html` with `data-keywords`; a tool hosted elsewhere (e.g. Clear
+  Mind, cm.janaka.me) gets the same card with external links instead of a local file. Never add these tools
+  to `content/projects.json` or the products/lab pages — they are not published work.
 - Daily Academy workflows (`.github/workflows/daily_*.yml`) are off on schedule since 2026-09-15 (they published
   empty placeholders) and run only on `workflow_dispatch`; their templates are inline Python, so update them when the
   shared page chrome changes. Scaffold pages carry `noindex` and are excluded from every derived output.

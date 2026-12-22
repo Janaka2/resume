@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tools — Personal Workbench | Janaka Premathilaka</title>
+  <meta name="description" content="Private index of the small single-file tools kept under /tools/. Not linked from the site and not indexed.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png?v=1">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png?v=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png?v=1">
+
+  <!-- Apply the stored theme before first paint to avoid a flash -->
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("jp-theme");
+        if (t === "dark" || (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="/assets/css/theme.css?v=20260910">
+  <link rel="stylesheet" href="/assets/css/subsite.css?v=20260916b">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <style>
+    .toolfilter { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .toolfilter input {
+      flex: 1 1 260px; max-width: 420px; padding: 10px 12px;
+      font: inherit; font-size: .95rem; color: var(--tx);
+      background: var(--bg2); border: 1px solid var(--ln); border-radius: var(--r);
+    }
+    .toolfilter input:focus-visible { outline: 2px solid var(--ac); outline-offset: 1px; }
+    .toolfilter .count { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .06em; color: var(--tx2); }
+    .card.item[hidden] { display: none; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .private { border-left: 3px solid var(--ac); padding-left: 14px; color: var(--tx2); font-size: .95rem; max-width: 68ch; }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div data-include="/partials/site-nav.html"></div>
+
+<main id="main">
+  <section class="sec subhero">
+    <div class="wrap">
+      <p class="eyebrow">Tools · personal</p>
+      <h1>The workbench.</h1>
+      <p class="lede">Small tools I built for my own use, gathered here so they are one bookmark away on any device.
+        Most are self-contained HTML pages that run entirely in the browser — no build step, no server, no account.
+        A few live at their own address and are linked from here.</p>
+      <p class="private">Private by intent: this page carries <code class="code-inline">noindex, nofollow</code>, is blocked in
+        <code class="code-inline">robots.txt</code>, stays out of the sitemap, the feed, llms.txt and the public JSON, and is not
+        linked from the site navigation.</p>
+      <div class="toolfilter">
+        <label class="visually-hidden" for="q">Filter tools</label>
+        <input id="q" type="search" placeholder="Filter by name or keyword" autocomplete="off">
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="all">
+    <div class="wrap">
+      <h2>All tools</h2>
+      <div class="grid" id="toolgrid" style="margin-top:18px">
+
+        <article class="card item" data-keywords="mortgage property swiss finance affordability equity housing costs calculator">
+          <h3>Swiss Mortgage Simulator</h3>
+          <p class="sub">Finance · Switzerland</p>
+          <p>Maximum property price, the mortgage behind it, and the monthly housing cost from income, equity and rates.
+            Prints to PDF for keeping a scenario.</p>
+          <div class="chips">
+            <span class="chip">Affordability</span><span class="chip">Equity</span><span class="chip">Print / PDF</span>
+          </div>
+          <div class="links">
+            <a href="/tools/mortgage-simulator.html">Open the tool →</a>
+          </div>
+        </article>
+
+        <article class="card item" data-keywords="compound growth interest savings investment chf doubling simulator finance retirement">
+          <h3>Compound Growth Simulator</h3>
+          <p class="sub">Finance · CHF</p>
+          <p>Savings, spending and investment growth month by month: doubling periods or an annual return, growth methods
+            to compare, and the final balance split into deposits, withdrawals and growth.</p>
+          <div class="chips">
+            <span class="chip">Compounding</span><span class="chip">Scenarios</span><span class="chip">Charts</span>
+          </div>
+          <div class="links">
+            <a href="/tools/compound-growth-simulator.html">Open the tool →</a>
+          </div>
+        </article>
+
+        <article class="card item" data-keywords="family harmony conversation monitor voice level check-in pause household kids">
+          <h3>Family Harmony</h3>
+          <p class="sub">Household · on-device</p>
+          <p>A conversation monitor for the family: check-ins, on-device voice levels and a shared pause. The microphone
+            stays in the browser; nothing is uploaded.</p>
+          <div class="chips">
+            <span class="chip">Check-ins</span><span class="chip">Voice level</span><span class="chip">On device</span>
+          </div>
+          <div class="links">
+            <a href="/tools/family-harmony.html">Open the tool →</a>
+          </div>
+        </article>
+
+
+        <article class="card item" data-keywords="clear mind calm anxiety worry stress breathing three minutes wellbeing sinhala deutsch two arrows hosted">
+          <h3>Clear Mind</h3>
+          <p class="sub">Wellbeing · cm.janaka.me</p>
+          <p>Cools a hot, worried or stuck mind in about three minutes, one tap at a time: rate the heat, breathe with
+            the orb, pick the topic, drop the extra thoughts, watch the feeling change, choose one next step. Hosted
+            separately; nothing typed into it leaves the device.</p>
+          <div class="chips">
+            <span class="chip">EN · DE · සිංහල</span><span class="chip">No account</span><span class="chip">Hosted</span>
+          </div>
+          <div class="links">
+            <a href="https://cm.janaka.me/" target="_blank" rel="noopener">Open the tool ↗</a>
+            <a href="https://github.com/Janaka2/clear-mind" target="_blank" rel="noopener">Source on GitHub ↗</a>
+            <a href="/products/#clear-mind">Product page →</a>
+          </div>
+        </article>
+
+
+        <article class="card item" data-keywords="blitzmath maths math game classroom family multiplayer quiz children school gymnasium training solo practice hosted">
+          <h3>BlitzMath</h3>
+          <p class="sub">Maths · bm.janaka.me</p>
+          <p>Live maths battles for classrooms and families: host a game, children join with a six-digit code and
+            everyone answers at the same time. Also solo practice, a daily challenge, and Gymnasium entrance training.
+            No accounts, no ads. Hosted separately; the repository is private.</p>
+          <div class="chips">
+            <span class="chip">EN · DE · FR · IT</span><span class="chip">PWA</span><span class="chip">Hosted</span>
+          </div>
+          <div class="links">
+            <a href="https://bm.janaka.me/" target="_blank" rel="noopener">Open the app ↗</a>
+            <a href="https://github.com/Janaka2/blitzmath" target="_blank" rel="noopener">Repository ↗</a>
+            <a href="/products/#blitzmath">Product page →</a>
+          </div>
+        </article>
+
+
+        <article class="card item" data-keywords="loop recurring activities reminders rhythm habits maintenance chores pwa drive hosted productivity">
+          <h3>Loop</h3>
+          <p class="sub">Recurring activities · loop.janaka.me</p>
+          <p>Remembers what repeats and learns the rhythm from your own history, so the next time comes from what
+            actually happened rather than a fixed schedule. Records stay on the device or in storage you own.</p>
+          <div class="chips">
+            <span class="chip">PWA</span><span class="chip">Own storage</span><span class="chip">Hosted</span>
+          </div>
+          <div class="links">
+            <a href="https://loop.janaka.me/" target="_blank" rel="noopener">Open the app ↗</a>
+            <a href="/products/#loop">Product page →</a>
+          </div>
+        </article>
+
+      </div>
+      <p class="empty" id="empty" hidden>No tool matches that filter.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="sitefoot">
+  <div class="wrap">
+    <span>© <span id="year"></span> Janaka Premathilaka · Zug 🇨🇭</span>
+    <span><a href="/">janaka.me</a></span>
+  </div>
+</footer>
+
+<script src="/assets/js/includes.js?v=20260910"></script>
+<script src="/assets/js/site-nav.js?v=20260910"></script>
+<script>
+  // Progressive enhancement: without JavaScript every tool is listed and linked.
+  (function () {
+    var q = document.getElementById("q");
+    var cards = Array.prototype.slice.call(document.querySelectorAll("#toolgrid .card.item"));
+    var count = document.getElementById("count");
+    var empty = document.getElementById("empty");
+    var y = document.getElementById("year");
+    if (y) y.textContent = new Date().getFullYear();
+
+    function haystack(card) {
+      return (card.textContent + " " + (card.getAttribute("data-keywords") || "")).toLowerCase();
+    }
+
+    function apply() {
+      var term = (q.value || "").trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function (card) {
+        var hit = !term || haystack(card).indexOf(term) !== -1;
+        card.hidden = !hit;
+        if (hit) shown++;
+      });
+      count.textContent = shown + " of " + cards.length + (cards.length === 1 ? " tool" : " tools");
+      empty.hidden = shown !== 0;
+    }
+
+    if (q) {
+      q.addEventListener("input", apply);
+      apply();
+    }
+  })();
+</script>
+</body>
+</html>
