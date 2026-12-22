@@ -52,7 +52,9 @@ header{background:#fff;border-bottom:1px solid var(--line)}
 .monitor{position:relative}
 .scene{position:relative;isolation:isolate;color:white;background:#154f4d;min-height:280px;display:flex;align-items:center}
 .scene:after,.scene canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.scene:after{content:'';background:linear-gradient(95deg,rgba(9,57,54,.94) 0%,rgba(12,67,65,.87) 26%,rgba(14,65,60,.44) 54%,transparent 80%)}
+.scene:after{content:'';background:linear-gradient(95deg,rgba(9,57,54,.94) 0%,rgba(12,67,65,.87) 26%,rgba(14,65,60,.44) 54%,transparent 80%);transition:background 1.1s ease}
+body[data-alert="1"] .scene:after{background:linear-gradient(95deg,rgba(104,58,14,.93) 0%,rgba(118,68,18,.86) 26%,rgba(126,76,22,.42) 54%,transparent 80%)}
+body[data-alert="2"] .scene:after{background:linear-gradient(95deg,rgba(116,44,10,.95) 0%,rgba(132,54,16,.9) 26%,rgba(140,62,20,.5) 54%,rgba(140,62,20,.12) 86%)}
 .skytext{padding:29px 32px;width:100%}
 .scene h2{font:500 clamp(2.05rem,3.15vw,2.65rem)/1.12 var(--serif);letter-spacing:-.04em;margin:16px 0 9px;max-width:78%;text-shadow:0 1px 6px #153c3422}
 .scene p{color:#f2fbf7;font-size:1rem;max-width:min(380px,66%);line-height:1.45}
@@ -149,6 +151,13 @@ blockquote{margin:16px 0;border-left:3px solid #6baf94;padding:14px 20px;backgro
 .duration{justify-content:center;margin-bottom:20px}
 #liveBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:18px;background:#153f38;color:#fff;box-shadow:0 4px 24px #0c392655;border-radius:14px;padding:8px 10px 8px 16px;z-index:12;width:max-content;max-width:95%;font-size:.9rem}
 #liveBar button{min-height:34px;background:#fff;color:#184b42;white-space:nowrap}
+#ambient{position:fixed;right:16px;bottom:16px;z-index:13;width:min(332px,92vw);background:#fff;border:1px solid #f0d8ac;border-left:5px solid #cc914a;border-radius:16px;box-shadow:0 10px 40px #4a2f0a2b;padding:15px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ambient strong{display:block;font-size:.98rem;letter-spacing:-.025em}
+#ambient .ambientText{width:100%}
+#ambient .ambientText span{display:block;font-size:.86rem;color:#6a5330;margin-top:4px;line-height:1.45}
+#ambient button{min-height:38px;font-size:.87rem}
+#ambientPause{flex:1}
+@media(max-width:600px){#ambient{right:8px;left:8px;width:auto;bottom:72px}}
 @media(max-width:1150px){
  .wrap{width:94%}.layout{gap:16px;grid-template-columns:minmax(0,1.62fr) minmax(335px,1fr)}
  .family{padding:22px 18px}.stat{padding:0 10px 0 16px}.history{margin:0 21px}
@@ -449,13 +458,13 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
 </main>
 <dialog id="soundBox" aria-labelledby="soundTitle">
  <div class="row"><h2 id="soundTitle">Chime &amp; display</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
- <p>A sustained rise in voice level opens a shared breathing guide. Anyone can also select “Angry” or “Need a pause” to ask for help.</p>
+ <p>A sustained rise in voice level warms the picture to amber first, then adds a soft chime and a small card, and only then opens the shared breathing guide. Anyone can also select “Angry” or “Need a pause” to ask for help.</p>
  <label class="check"><input type="checkbox" id="soundOn" checked>Play a gentle chime with the guide</label>
  <div class="soundControls" id="soundControls">
   <div class="row"><label for="limit">Maximum chime volume</label><output id="limitLabel" for="limit">55%</output></div>
   <input id="limit" type="range" min="10" max="100" step="5" value="55">
   <div class="levelTests"><button id="testSoft" class="outline"><i data-icon="play"></i>First chime</button><button id="testMax" class="outline"><i data-icon="volume"></i>Loudest chime</button></div>
-  <p>Set your laptop volume low before testing. The second chime follows 15 more seconds of raised speech. The third follows 20 more. After that the guide continues silently.</p>
+  <p>Set your laptop volume low before testing. The first step is silent. The chime below follows about 8 more seconds of raised speech, the breathing guide about 15 seconds after that. The guide then continues silently.</p>
   <label class="check"><input type="checkbox" id="night">Use visual reminders only during quiet hours</label>
   <div class="timeFields" id="nightFields" hidden><label>From<input id="from" type="time" value="22:00"></label><label>To<input id="to" type="time" value="07:00"></label></div>
   <p class="muted" id="nightInfo" hidden>Uses this device’s clock. The test buttons still play sound.</p>
@@ -489,7 +498,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <select id="length"><option value="room" selected>Living room · until stopped</option><option value="short">15 minutes</option></select>
  <p id="shortSave" hidden>Reminder settings and rating totals are saved in this browser. You can remove them in Sound filters.</p>
  <p id="durationHelp">The microphone stays on while this tab is visible. The app will try to keep the screen awake. Stop before guests arrive.</p>
- <p class="setupTime"><i data-icon="wave"></i><span id="setupTime">Setting up takes under a minute: a few quiet seconds, then everyone talks normally. After that, sustained raised voices open a breathing guide with up to three gentle chimes.</span></p>
+ <p class="setupTime"><i data-icon="wave"></i><span id="setupTime">Setting up takes under a minute: a few quiet seconds, then everyone talks normally. After that, raised voices warm the screen first, then chime gently, and only open a breathing guide if it keeps going.</span></p>
  <details id="consentDetail">
   <summary>What happens to the sound</summary>
   <p>Audio is processed here without recording, transcription or uploads. Hiding this tab or ending the session turns off the microphone and clears voice profiles. Stop if someone new arrives.</p>
@@ -549,6 +558,8 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <p><b>Start with the room.</b> Put the device on a stable surface near the group. After four quiet seconds, take turns talking normally. Keep the device in place. After moving it, use Sound filters to recalibrate the room and replace any voice samples.</p>
  <p><b>Teach it individual voices.</b> Each willing speaker can add a temporary voice profile. Short or unclear speech may have no match. Use Test to check a new sentence from your usual seat. A name is only a guess. Use “Wrong match?” to clear it. Enable the matched voices filter when the TV is on.</p>
  <p><b>Next time.</b> Choose “Remember this room” during setup. At the next start the app checks background sound and a short sample of normal speech. If either changes too much, it measures again. Each session still needs everyone’s agreement.</p>
+ <p><b>Three steps, not one alarm.</b> The first sign is silent: the picture warms to amber. If voices stay raised for about eight more seconds, a soft chime and a small card follow. Only if it keeps going does the full breathing guide open. Each step needs fresh raised speech, so a quiet room never escalates on a timer.</p>
+ <p><b>Talking over each other counts.</b> When two or more people speak at once, no single voice can be measured, but the room still can. Raised, overlapping speech builds towards a reminder even while names and pitch are unavailable, and so does a loud back-and-forth where the speaker keeps changing.</p>
  <p><b>Pause whenever you need.</b> Select Pause now to start the breathing guide. A quiet disagreement may never trigger a reminder. After an automatic guide, you can rate the timing or leave it unrated.</p>
  <p><b>Understand the signal.</b> Levels are relative changes from typical speech at this microphone. They can change with distance. The app checks pitch, sound level, speech rhythm and tone. It cannot read anger or see smiles.</p>
  <p><b>Allow for laughter.</b> Rhythmic bursts briefly hold automatic prompts. Tap “Just laughing” to give the room 30 seconds without prompts. You can undo it. Shared requests for a break stay visible.</p>
@@ -608,6 +619,11 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <div class="talkFooter"><span>Anyone can pass or stop.</span><button class="text" id="talkRest"><i data-icon="pause"></i>Take 5 minutes</button></div>
 </dialog>
 <dialog id="scoreBox"><h2>Reset the family goal?</h2><p>This will clear the points earned in this tab.</p><div class="end"><button class="outline" data-close>Cancel</button><button class="solid" id="erasePoints">Reset points</button></div></dialog>
+<div id="ambient" hidden role="status">
+ <span class="ambientText"><strong id="ambientTitle"></strong><span id="ambientNote"></span></span>
+ <button class="solid" id="ambientPause"><i data-icon="pause"></i>Pause together</button>
+ <button class="text" id="ambientLater">Not now</button>
+</div>
 <div id="liveBar" hidden><span id="liveText">Microphone on</span><button id="quickStop">Stop listening</button></div>
 <script>
 (function(){
@@ -741,7 +757,8 @@ function saveRoom(data){
 return {loadRoom,saveRoom,ratings,threshold,rate,calibration,matchesRoom};
 })();
 const {Bell,Reminders,BELL_LENGTH,quietAt,breath}=(function(){
-// Only additional voiced, raised frames advance a reminder. A wall clock timer
+// Only additional raised evidence advances a reminder, whether that is one
+// measurable voice or several people talking over each other. A wall clock timer
 // cannot escalate it while people have stopped talking or audio is unavailable.
 class Reminders {
   constructor(){this.clear()}
@@ -751,18 +768,18 @@ class Reminders {
     this.stage++;this.lastRaised=now;this.added=0;
     return this.stage;
   }
-  step(now,r,threshold){
+  step(now,r){
     const dt=this.lastSample===null?0:Math.max(0,Math.min(300,now-this.lastSample));
     this.lastSample=now;
     if(this.stage&&now-this.lastRaised>=12000)this.dismiss(now,48000);
     if(now<this.blockUntil)return 0;
-    const elevated=r.voice&&r.level>=threshold&&['rising','prompt'].includes(r.state);
+    const elevated=r.evidence===true&&['rising','prompt','crosstalk'].includes(r.state);
     if(!elevated)return 0;
     if(!this.stage)return r.state==='prompt'?this.trigger(now):0;
     this.lastRaised=now;
     if(this.stage>=3)return 0;
     this.added+=dt;
-    if(r.state==='prompt'&&this.added>=(this.stage===1?15000:20000))return this.trigger(now);
+    if(r.state==='prompt'&&this.added>=(this.stage===1?8000:15000))return this.trigger(now);
     return 0;
   }
 }
@@ -788,7 +805,8 @@ function makeBell(samples,rate){
     samples[i]=amp*value/1.6
   }
 }
-const intensity=(stage,limit)=>[0,.36,.63,1][stage]*.34*Math.max(0,Math.min(1,limit/100));
+// The first step is silent by design: only steps two and three ring.
+const intensity=(stage,limit)=>[0,0,.45,1][stage]*.34*Math.max(0,Math.min(1,limit/100));
 class Bell {
   constructor(){this.player=null;this.samples=null;this.ac=null}
   arm(ac){
@@ -965,7 +983,7 @@ class VoiceMonitor {
     this.frames=[];this.baseline=null;this.candidateLevel=null;this.noise=-75;this.learn=[];this.training=null;
     this.vote=null;this.votes=0;this.laughUntil=0;this.snoozeUntil=0;this.clearPressure();
   }
-  clearPressure(){this.pressure=0;this.prompt=false;this.lastTime=0;this.speaker=null}
+  clearPressure(){this.pressure=0;this.roomPressure=0;this.prompt=false;this.lastTime=0;this.speaker=null}
   clearWindow(){this.frames=[];this.laughUntil=0;this.vote=null;this.votes=0;this.clearPressure()}
   ignore(t,duration){this.snoozeUntil=t+duration;this.clearWindow()}
   forget(id){this.profiles.delete(id);this.clearWindow()}
@@ -1029,16 +1047,26 @@ class VoiceMonitor {
       else{this.vote=candidate;this.votes=1}
       if(this.votes>=2&&candidate!==null)id=candidate;
     }else {this.vote=null;this.votes=0}
-    if(id!==null&&this.speaker!==null&&this.speaker!==id){this.pressure=0;this.prompt=false}
+    // A new speaker makes the personal reference stale, not the argument over.
+    // Halve the personal evidence; the room meter below carries across turns.
+    if(id!==null&&this.speaker!==null&&this.speaker!==id)this.pressure*=.5;
     if(id!==null)this.speaker=id;
     const ref=this.profiles.get(id)||this.baseline;
     const level=active&&ref?q(good.map(v=>v.db),.64)-ref.level:0;
     const pitch=active&&ref?12*Math.log2(q(good.map(v=>v.hz))/ref.hz):0;
-    const excluded=mixed||muted||possibleLaugh||(matchedOnly&&id===null);
-    const raised=active&&level>=threshold;
-    if(excluded){this.pressure=0;this.prompt=false}
+    const blocked=muted||possibleLaugh||(matchedOnly&&id===null);
+    const excluded=blocked||mixed;
+    const raised=active&&!mixed&&level>=threshold;
+    // Loud overlapping speech is the plainest sign of a row. Its pitch and its
+    // speaker are unusable, but its loudness is not, so it feeds the room meter
+    // only, never the per-person readout.
+    const crossTalk=!blocked&&mixed&&active&&!!ref&&level>=threshold-2;
+    if(excluded)this.pressure=0;
     else if(raised)this.pressure=Math.min(5000,this.pressure+dt*((pitch>=1.8||level>=threshold+5)?1:.61));
     else this.pressure=Math.max(0,this.pressure-dt*(active?1.6:.95));
+    if(blocked)this.roomPressure=0;
+    else if(raised||crossTalk)this.roomPressure=Math.min(6000,this.roomPressure+dt*(crossTalk?1.25:(pitch>=1.8||level>=threshold+5)?1:.61));
+    else this.roomPressure=Math.max(0,this.roomPressure-dt*(active||mixed?1.2:.8));
     // Require fresh raised speech across time. Overlapping analysis windows can
     // otherwise count the very same loud syllables as several separate votes.
     const buckets=[0,0,0,0];
@@ -1047,12 +1075,25 @@ class VoiceMonitor {
       if(bin>=0&&bin<4&&v.db-ref.level>=threshold-1)buckets[bin]++;
     }
     const sustained=buckets.filter(n=>n>=3).length>=3&&voices.filter(v=>t-v.t<3000).length>=18;
-    if(this.pressure>=2900&&sustained)this.prompt=true;
-    if(this.pressure<1200)this.prompt=false;
-    const state=muted?'muted':mixed?'mixed':possibleLaugh?'bursts':!active?'quiet':
-      matchedOnly&&id===null?'unmatched':this.prompt&&sustained?'prompt':raised?'rising':'talk';
+    // The same spread-over-time test at room level: any loud frame counts, whoever
+    // made it and however many people were speaking at once.
+    const roomBuckets=[0,0,0,0];
+    let loud=0;
+    if(!blocked&&this.baseline)for(const v of this.frames){
+      if(!(v.voice||v.mixed)||v.db-this.baseline.level<threshold-2)continue;
+      const bin=Math.floor((t-v.t)/750);
+      if(bin>=0&&bin<4){roomBuckets[bin]++;loud++}
+    }
+    const roomSustained=roomBuckets.filter(n=>n>=3).length>=3&&loud>=18;
+    const hot=sustained||roomSustained;
+    if((this.pressure>=2900&&sustained)||(this.roomPressure>=2900&&roomSustained))this.prompt=true;
+    if(this.pressure<1200&&this.roomPressure<1200)this.prompt=false;
+    const state=muted?'muted':possibleLaugh?'bursts':this.prompt&&hot?'prompt':
+      crossTalk?'crosstalk':mixed?'mixed':!active?'quiet':
+      matchedOnly&&id===null?'unmatched':raised?'rising':'talk';
     return {state,id,active,level,pitch,voice:active&&!mixed&&!possibleLaugh&&!muted&&(!matchedOnly||id!==null),
-      gate:matchedOnly&&id===null,progress:this.pressure,ref:id===null?'room':'personal'};
+      evidence:!blocked&&(raised||crossTalk),cross:mixed&&active,gate:matchedOnly&&id===null,
+      progress:Math.max(this.pressure,this.roomPressure),ref:id===null?'room':'personal'};
   }
 }
 
@@ -1200,7 +1241,7 @@ function open(id){if(!$(id).open)$(id).showModal()}
 function note(s=''){set('feedback',s);show('feedback',!!s)}
 function title(a,b){set('headline',a);set('hint',b)}
 const cues=new Reminders(),bell=new Bell();
-let auxiliary=null,excludeUntil=0,guide=null,guideTick=null,roomMode=false,lock=null,wakeMessage='',wakeRetry=0,lastMinute=-1;
+let auxiliary=null,excludeUntil=0,guide=null,guideTick=null,alertStage=0,roomMode=false,lock=null,wakeMessage='',wakeRetry=0,lastMinute=-1;
 let roomView=false;
 const dialogList=['talkBox','editDialog','helpBox','settings','train','scoreBox','pauseBox','soundBox','setup','consent'];
 const nightTime=()=>quietAt(new Date(),$('night').checked,$('from').value,$('to').value);
@@ -1242,7 +1283,7 @@ function forget(){
  settingsSummary();refreshActions();return true
 }
 function renderReview(t=Date.now()){
- show('review',live()&&!guide&&t<reviewUntil);
+ show('review',live()&&!guide&&!alertStage&&t<reviewUntil);
  show('rated',live()&&!guide&&t<undoUntil);
  show('guideFalse',live()&&guide?.type==='auto'&&t<reviewUntil)
 }
@@ -1347,14 +1388,36 @@ async function askWake(){
 }
 function finishGuide(){
  if(guideTick!==null){clearInterval(guideTick);guideTick=null}
- if(guide?.type==='auto'&&reviewUntil===Infinity)reviewUntil=Date.now()+90000;
+ if(reviewUntil===Infinity)reviewUntil=Date.now()+90000;
  guide=null;bell.stop();renderReview();
  if($('calm').open)close('calm');
  if(mode==='off')freeOutput();
 }
+function hideAlert(){if(!alertStage)return;alertStage=0;paintAlert()}
+function clearAlert(){
+ const was=alertStage;hideAlert();
+ if(was&&!guide&&reviewUntil===Infinity){reviewUntil=Date.now()+90000;renderReview()}
+}
+function paintAlert(){
+ document.body.dataset.alert=alertStage?String(alertStage):'';
+ show('ambient',alertStage===2&&!guide);
+ if(alertStage!==2)return;
+ set('ambientTitle','Voices have stayed raised');
+ set('ambientNote','Nobody has to be right first. A minute apart usually helps.');
+}
+// Three steps, not one alarm: the picture warms, then a chime and a card,
+// and only then the full guide.
+function raiseAlert(stage){
+ if(stage>=3){hideAlert();showGuide(3,'auto');return}
+ if(stage===1&&live()&&reviewUntil!==Infinity)startReview();
+ alertStage=stage;paintAlert();
+ if(stage===2)playBell(2);
+}
+$('ambientPause').onclick=()=>askForPause();
+$('ambientLater').onclick=()=>snooze(60000,'Reminder dismissed');
 function dismissGuide(){
  const example=guide?.type==='preview';
- finishGuide();cues.dismiss(Date.now());
+ finishGuide();clearAlert();cues.dismiss(Date.now());
  if(running()&&phase==='listen'&&!example){
    if(monitors.snoozeUntil>Date.now()+60000)cues.dismiss(Date.now(),monitors.snoozeUntil-Date.now());
    else snooze(60000,'Family reminder dismissed');
@@ -1375,9 +1438,10 @@ function paintGuide(){
  set('guideNote',message+(!soundAllowed()?' · Visual only':''));
 }
 function showGuide(stage,type){
+ hideAlert();
  if(!guide){
   guide={type,start:Date.now(),stage,error:false};
-  if(live()&&type==='auto')startReview();
+  if(live()&&type==='auto'&&reviewUntil!==Infinity)startReview();
   renderReview();open('calm');guideTick=setInterval(paintGuide,120);
  }
  guide.stage=stage;
@@ -1394,7 +1458,10 @@ function showGuide(stage,type){
  set('guideTalkLabel',live()?'Talk it through · stop mic':'Talk it through');
  show('guideReset',type!=='preview');set('dismiss',type==='preview'?'Close preview':live()||mode==='demo'?'Dismiss for 1 min':'Close guide');
  show('dismiss',type!=='preview'||live());
- const played=playBell(stage);
+ // Step one is silent, and a guide someone opened on purpose is not an alert.
+ // A preview must be audible, so it rings the first automatic chime.
+ const chimeStage=type==='preview'?2:stage;
+ const played=chimeStage>=2?playBell(chimeStage):true;
  guide.error=soundAllowed()&&!played;
  if(guide.error)set('guideNote','Chime unavailable. Check the speaker and browser audio settings.');
  paintGuide()
@@ -1402,8 +1469,9 @@ function showGuide(stage,type){
 function guideForVoice(r,t){
  if(!running()||phase!=='listen'||document.hidden||t<excludeUntil||monitors.training)return;
  if(dialogList.some(d=>$(d).open)||guide&&guide.type!=='auto')return;
- const stage=cues.step(t,r,options().threshold);
- if(stage)showGuide(stage,'auto');
+ const stage=cues.step(t,r);
+ if(stage)raiseAlert(stage);
+ else if(alertStage&&!cues.stage)clearAlert();
 }
 function askForPause(){
  if(guide||mode==='request'||pause!=='idle'||document.hidden||$('talkBox').open)return;
@@ -1423,7 +1491,7 @@ function testTone(stage){
 }
 $('soundBtn').onclick=soundPanel;
 $('soundBox').addEventListener('close',()=>{if(!guide){bell.stop();if(mode==='off')freeOutput()}});
-$('testSoft').onclick=()=>testTone(1);$('testMax').onclick=()=>testTone(3);
+$('testSoft').onclick=()=>testTone(2);$('testMax').onclick=()=>testTone(3);
 $('limit').oninput=()=>{bell.stop();displayOptions()};
 $('limit').onchange=persist;
 for(const id of ['soundOn','night','from','to'])$(id).onchange=()=>{displayOptions();persist()};
@@ -1554,7 +1622,7 @@ if(window.ResizeObserver){
 }else window.addEventListener('resize',fit);
 fit();
 function resetOutput(){
- cues.clear();lastResult=null;history=[];for(const id of ['speaker','level','pitch'])set(id,'—');
+ cues.clear();hideAlert();lastResult=null;history=[];for(const id of ['speaker','level','pitch'])set(id,'—');
  set('basis','vs. usual speech');set('pitchBasis','vs. usual speech');show('wrong',false);show('prompt',false);
  set('empty','Waiting for speech');show('empty');chart($('graph'),[],Date.now());
 }
@@ -1567,7 +1635,7 @@ function cleanUp(){
 }
 function stop(msg=''){
  session++;mode='off';phase='';setupAfter=false;roomMode=false;
- clearReview();trialRoom=null;finishGuide();freeOutput();dropWake();cues.clear();cleanUp();
+ clearReview();trialRoom=null;finishGuide();hideAlert();freeOutput();dropWake();cues.clear();cleanUp();
  monitors.profiles.clear();monitors.reset();background=[];enrollId=null;mutedText='';
  for(const d of ['setup','train','settings','soundBox'])if($(d).open)close(d);
  $('setupList').replaceChildren();$('only').checked=false;$('meAgree').checked=false;$('allAgree').checked=false;
@@ -1767,6 +1835,7 @@ const messages={
  talk:['Usual conversation','Speech is close to the reference level. Check in any time, even when the room sounds quiet.'],
  rising:['Voices are louder','A brief change can happen during lively conversation. Waiting to see if it lasts.'],
  prompt:['Time to check in?','Voices have stayed louder than usual. Ask how everyone feels before deciding to pause.'],
+ crosstalk:['Voices are overlapping','Two or more people are talking over each other, louder than usual. Let one person finish.'],
  mixed:['Sound is unclear','Several sounds may be overlapping. Let one person speak at a time.'],
  unmatched:['No clear match','The matched voices filter is on. Waiting for a familiar voice before showing levels.'],
  bursts:['Possible laughter','Short, repeated bursts can be playful. Automatic reminders are on hold for a moment.'],
@@ -1783,27 +1852,39 @@ function display(r,t,notify=true){
  if(muted)set('hint',mutedText+' · '+clock(monitors.snoozeUntil-t)+' left. Anyone can still ask for a pause.');
  set('laughText',muted?'Resume reminders':'Just laughing');
  show('wrong',live()&&r.voice&&r.id!==null);show('prompt',r.state==='prompt'&&(!live()||(!guide&&t>=reviewUntil&&t>=undoUntil)));
- set('speaker',r.id!==null&&r.voice?(live()?names[r.id]+'?':'Demo voice '+(r.id+1)):r.state==='mixed'?'Unclear':r.state==='unmatched'?'Unknown':r.voice?(monitors.profiles.size?'Unknown':'Unassigned'):'—');
+ // While people overlap, the room meter still works but no single voice can be
+ // measured. Say that, rather than leaving three empty dashes on screen.
+ const overlapping=!r.voice&&r.cross;
+ set('speaker',r.id!==null&&r.voice?(live()?names[r.id]+'?':'Demo voice '+(r.id+1)):overlapping?'Several at once':r.state==='mixed'?'Unclear':r.state==='unmatched'?'Unknown':r.voice?(monitors.profiles.size?'Unknown':'Unassigned'):'—');
  set('level',r.voice?signed(r.level)+' dB':'—');
  set('pitch',r.voice?signed(100*(Math.pow(2,r.pitch/12)-1))+'%':'—');
- set('basis',r.id!==null&&r.voice?'vs. own voice':'vs. usual speech');set('pitchBasis',$('basis').textContent);
- history.push({t,voice:r.voice,level:r.level,raised:r.level>=options().threshold});
+ set('basis',overlapping?'Not measurable while voices overlap':r.id!==null&&r.voice?'vs. own voice':'vs. usual speech');
+ set('pitchBasis',$('basis').textContent);
+ const cross=r.state==='crosstalk';
+ history.push({t,voice:r.voice||cross,level:r.level,raised:cross||r.level>=options().threshold});
  history=history.filter(p=>p.t>=t-60000);
  show('empty',!history.some(p=>p.voice));
  set('empty',r.state==='mixed'?'Unclear sound skipped':r.state==='bursts'?'Short bursts skipped':muted?'Reminders paused':r.gate?'Waiting for a match':'Waiting for speech');
  if(!roomView)chart($('graph'),history,t)
 }
 function snooze(ms,reason){
- if(guide)finishGuide();cues.dismiss(Date.now(),ms);
+ if(guide)finishGuide();clearAlert();cues.dismiss(Date.now(),ms);
  const t=Date.now();mutedText=reason;monitors.ignore(t,ms);
  display(monitors.evaluate(t,options()),t);
 }
 $('laugh').onclick=()=>snooze(monitors.snoozeUntil>Date.now()?0:30000,'You selected “Just laughing”');
 $('falseAlarm').onclick=()=>snooze(30000,'False alarm dismissed');
 $('wrong').onclick=()=>{if(lastResult?.id!=null){snooze(6000,'Match cleared');note('The match was cleared. If it happens again, remove the profile and add a new sample.')}};
-const scenarios=[['talk','Conversation'],['noise','Kitchen noise'],['laugh','Laughter'],['loud','Raised voices'],['overlap','Overlapping voices']];
+const scenarios=[['talk','Conversation'],['noise','Kitchen noise'],['laugh','Laughter'],['loud','Raised voices'],['overlap','Overlapping voices'],['argue','Two-way argument']];
 function fakeFrame(i,scenario){
  // Generated features for the demo only. No oscillator, playback or microphone.
+ if(scenario==='argue'){
+  // Two people, a new turn every 1.5s, each ending in half a second of overlap.
+  const seg=Math.floor(i/30),who=seg%2,over=i%30>=22,speaking=!over&&i%11<9;
+  return {voice:speaking,db:(speaking?-31:over?-29:-54)+13+Math.sin(i*.7)*2.6,
+   hz:speaking?(who?168:128)*1.18+Math.sin(i*.5)*8:0,
+   cep:speaking?Array.from({length:13},(_,k)=>Math.sin(i*(.41+k*.04)+k)*2.9+who*3):null,mixed:over};
+ }
  const voice=scenario!=='noise'&&scenario!=='overlap'&&(scenario==='laugh'?i%5<3:i%13<10);
  const raised=scenario==='loud',person=raised?1:0;
  const db=(voice?-32:-58)+(raised?14:scenario==='laugh'?10:scenario==='noise'?30:0)+Math.sin(i*.65)*3.2;
