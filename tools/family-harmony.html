@@ -189,6 +189,28 @@ blockquote{margin:16px 0;border-left:3px solid #6baf94;padding:14px 20px;backgro
  .prompt{padding:12px 16px}.duration{gap:7px}
 }
 @media(max-width:380px){.top .solid svg,.profileIcon{display:none}.skytext{padding:20px 15px}.heroActions button{font-size:.81rem;padding:9px}.person{gap:8px}.person select{width:124px;padding-left:8px}.avatar{width:36px;height:36px}.family{padding:15px}.stat{padding:0 6px 0 9px}.legend{gap:4px}.top .group{gap:4px}}
+.ladder{display:flex;align-items:center;gap:7px;margin-top:15px;font-size:.84rem;color:#eafaf3}
+.ladder b{width:9px;height:9px;border-radius:50%;background:#ffffff4d;flex:none}
+.ladder[data-step="1"] b:nth-child(1),.ladder[data-step="2"] b:nth-child(-n+2),.ladder[data-step="3"] b{background:#ffd79a}
+.ladder span{margin-left:6px}
+.tour{display:flex;align-items:center;gap:12px;background:#0f4a44;color:#eafaf3;padding:13px 20px;font-size:.92rem;flex-wrap:wrap}
+#tourText{flex:1;min-width:210px;line-height:1.45}
+.tourStep{background:#ffffff26;border:1px solid #ffffff3d;border-radius:20px;padding:4px 11px;font-size:.78rem;font-weight:620;white-space:nowrap}
+.tour button{color:#c4ead9;padding:5px 9px;min-height:32px}
+.tour button:hover{background:#ffffff1f;text-decoration:none}
+#agreedLine{font-weight:600;margin-top:-2px}
+.printOnly{display:none}
+@media print{
+ body>*{display:none!important}
+ .printOnly{display:block!important;color:#000;background:#fff;font:12pt/1.55 Georgia,"Times New Roman",serif}
+ #printCard{max-width:16.5cm;margin:0 auto}
+ .cardTitle{font-size:20pt;margin:0 0 3pt!important;font-weight:600;line-height:1.2}
+ .cardHead{font-size:11pt;margin:15pt 0 3pt!important;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+ #printCard ol,#printCard ul{margin:4pt 0;padding-left:19pt}
+ #printCard li,#printCard p{margin:4pt 0}
+ #printCard .rule{border-bottom:1px solid #777;margin:15pt 0 0;height:1px}
+ #printCard .foot{margin-top:16pt;font-size:9.5pt;font-style:italic}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .micStop{font-size:.875rem;width:100%;color:#874029;background:#fff0e7;margin-top:16px}
 .micStop:hover{background:#f7e4d7}
@@ -411,10 +433,11 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
      <h2 id="headline">Ready to listen</h2>
      <p id="hint">A gentle chime and a breathing guide can help everyone pause when voices stay raised.</p>
      <div id="progress" class="track" hidden><b id="progressFill"></b></div>
+     <div id="ladder" class="ladder" hidden><b></b><b></b><b></b><span id="ladderText"></span></div>
      <div class="heroActions">
       <button class="light" id="quickStart" hidden><i data-icon="mic"></i>Everyone agrees · Start</button>
       <button class="light" id="start"><i data-icon="mic"></i><span id="startText">Start listening</span></button>
-      <button class="ghost" id="demo"><i data-icon="play"></i>Try demo</button>
+      <button class="ghost" id="demo"><i data-icon="play"></i>Show me how it works</button>
       <button class="light" id="stop" hidden><i data-icon="stop"></i><span id="stopText">Stop</span></button>
       <button class="ghost" id="laugh" hidden><i data-icon="laugh"></i><span id="laughText">Just laughing</span></button>
      </div>
@@ -429,6 +452,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
     <button class="outline" id="preview"><i data-icon="play"></i>Preview alert</button>
     </div>
    </div>
+   <div id="tour" class="tour" hidden><span class="tourStep" id="tourCount"></span><span id="tourText"></span><button class="text" id="tourSkip">Skip</button></div>
    <div id="demoPanel" class="examples" hidden>
     <span>Simulated examples</span><div class="group" id="examples"></div>
    </div>
@@ -475,6 +499,13 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
 <dialog id="soundBox" aria-labelledby="soundTitle">
  <div class="row"><h2 id="soundTitle">Chime &amp; display</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
  <p>A sustained rise in voice level warms the picture to amber first, then adds a soft chime and a small card, and only then opens the shared breathing guide. Anyone can also select “Angry” or “Need a pause” to ask for help.</p>
+ <label for="agreed">What our chime means</label>
+ <select id="agreed">
+  <option value="0">Stop talking, take one breath, then one person speaks</option>
+  <option value="1">Stop and take five minutes apart, then come back</option>
+  <option value="2">Whoever is loudest listens first</option>
+ </select>
+ <p>Agree this together before you need it. It is shown on the pause screen and on the printed card.</p>
  <label class="check"><input type="checkbox" id="soundOn" checked>Play a gentle chime with the guide</label>
  <div class="soundControls" id="soundControls">
   <div class="row"><label for="limit">Maximum chime volume</label><output id="limitLabel" for="limit">55%</output></div>
@@ -494,6 +525,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
   <div class="calmMain">
    <h2 id="calmTitle">Let’s pause together</h2>
    <p id="activity">Relax your shoulders and follow the circle if you like.</p>
+   <p id="agreedLine" hidden></p>
    <div class="breathSpace" aria-hidden="true"><div id="orb"></div><div class="breathText"><strong id="direction">Breathe in</strong><span id="ticks">4</span></div></div>
    <div id="guideNote" role="status">Breathe at your own pace.</div>
   </div>
@@ -582,7 +614,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  </div>
 
  <h3>1. Try the demo first</h3>
- <p>Press <b>Try demo</b>. The microphone stays off. Pick an example, such as <b>Two-way argument</b>, and watch what happens. Do this once together, before you use it for real.</p>
+ <p>Press <b>Show me how it works</b>. The microphone stays off. It plays a one-minute tour — normal talking, laughter, then an argument — with a line on screen explaining each thing as it happens. Watch it once together before you use it for real. You can press <b>Skip</b> and try the examples yourself at any time.</p>
 
  <h3>2. Start listening</h3>
  <ol>
@@ -615,7 +647,8 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <p>It only moves to the next step while voices stay raised. In a quiet room, nothing happens. Anyone can press <b>Pause now</b>, or the space bar, at any moment.</p>
 
  <h3>5. Agree what the chime means, before you need it</h3>
- <p>A simple agreement works well: stop talking, take one breath, then one person speaks at a time. The chime is not a judge. It is a reminder you all chose together. Press <b>Preview alert</b> so everyone has heard it once.</p>
+ <p>The chime is not a judge. It is a reminder you all chose together. Pick what it means in <b>Chime &amp; display</b>, under <b>What our chime means</b>. Your choice is then shown on the pause screen, so nobody has to remember it. Press <b>Preview alert</b> so everyone has heard the sound once.</p>
+ <p><button type="button" class="outline" id="printCardBtn">Print a card for the fridge</button></p>
 
  <h3>6. If it gets it wrong</h3>
  <table>
@@ -698,6 +731,27 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <div class="talkFooter"><span>Anyone can pass or stop.</span><button class="text" id="talkRest"><i data-icon="pause"></i>Take 5 minutes</button></div>
 </dialog>
 <dialog id="scoreBox"><h2>Reset the family goal?</h2><p>This will clear the points earned in this tab.</p><div class="end"><button class="outline" data-close>Cancel</button><button class="solid" id="erasePoints">Reset points</button></div></dialog>
+<section class="printOnly" id="printCard" aria-hidden="true">
+ <p class="cardTitle">Family Harmony — what we agreed</p>
+ <p>When the chime sounds: <b id="cardAgreed"></b></p>
+ <p class="cardHead">The three steps</p>
+ <ol>
+  <li><b>The picture turns orange.</b> No sound. This is only a nudge.</li>
+  <li><b>A soft chime and a small card.</b> Press “Pause together”, or “Not now”.</li>
+  <li><b>The breathing circle fills the screen.</b> Voices stayed raised. Take the pause.</li>
+ </ol>
+ <p class="cardHead">Anyone in the room can</p>
+ <ul>
+  <li>Press <b>Pause now</b>, or the space bar, at any time.</li>
+  <li>Press <b>Just laughing</b> or <b>False alarm</b> if it got it wrong.</li>
+  <li>Stop the microphone, without explaining why.</li>
+ </ul>
+ <p class="cardHead">What it is not</p>
+ <p>It hears loudness and tone only. It cannot hear our words, it cannot tell anger from excitement, and it is never a judge. Only we know how we feel.</p>
+ <p class="cardHead">Notes</p>
+ <div class="rule"></div><div class="rule"></div><div class="rule"></div>
+ <p class="foot">Nothing is recorded. Pin this where everyone can see it.</p>
+</section>
 <div id="ambient" hidden role="status">
  <span class="ambientText"><strong id="ambientTitle"></strong><span id="ambientNote"></span></span>
  <button class="solid" id="ambientPause"><i data-icon="pause"></i>Pause together</button>
@@ -817,6 +871,7 @@ function snapshot(p){
   sensitivity:[5,7,10].includes(p.sensitivity)?p.sensitivity:7,
   limit:inRange(p.limit,10,100)?Math.round(p.limit/5)*5:55,
   soundOn:p.soundOn===true,night:p.night===true,from:time(p.from,'22:00'),to:time(p.to,'07:00'),
+  agreed:[0,1,2].includes(p.agreed)?p.agreed:0,
   ratings:ratings(p.ratings||{})}
 }
 function loadRoom(){
@@ -1317,9 +1372,14 @@ let history=[],lastResult=null,enrollId=null,testing=false,trainStart=0,setupAft
 const live=()=>mode==='live',running=()=>live()||mode==='demo';
 const close=id=>$(id).close();
 function open(id){if(!$(id).open)$(id).showModal()}
+const AGREED=['Stop talking, take one breath, then one person speaks at a time.',
+ 'Stop and take five minutes apart, then come back.',
+ 'Whoever is loudest listens first.'];
+const agreedText=()=>AGREED[Number($('agreed').value)]||AGREED[0];
 function note(s=''){set('feedback',s);show('feedback',!!s)}
 function title(a,b){set('headline',a);set('hint',b)}
 const cues=new Reminders(),bell=new Bell();
+let tour=null,tourTimer=null,tourNote='';
 let auxiliary=null,excludeUntil=0,guide=null,guideTick=null,alertStage=0,roomMode=false,lock=null,wakeMessage='',wakeRetry=0,lastMinute=-1;
 let roomView=false;
 const dialogList=['talkBox','editDialog','helpBox','settings','train','scoreBox','pauseBox','soundBox','setup','consent'];
@@ -1331,13 +1391,13 @@ let rememberChoice=stored?true:null;
 let trialRoom=null,roomNoise=null,reviewUntil=0,undoUntil=0,beforeVote=null,saveError='';
 if(stored){
  for(const key of ['soundOn','night'])$(key).checked=stored[key];
- for(const key of ['sensitivity','limit','from','to'])$(key).value=String(stored[key]);
+ for(const key of ['sensitivity','limit','from','to','agreed'])$(key).value=String(stored[key]);
 }
 const baseValue=()=>Number($('sensitivity').value);
 function persist(){
  if(!remember)return;
  const ok=saveRoom({calibration:room,ratings:score,sensitivity:baseValue(),
-    soundOn:$('soundOn').checked,night:$('night').checked,limit:Number($('limit').value),
+    soundOn:$('soundOn').checked,night:$('night').checked,limit:Number($('limit').value),agreed:Number($('agreed').value),
     from:$('from').value,to:$('to').value});
  saveError=ok?'':'Browser storage unavailable. Changes may be lost on reload.';
  if(!ok)note(saveError);
@@ -1409,6 +1469,7 @@ function displayOptions(){
  set('nightInfo',$('from').value===$('to').value?'Set two different times to use quiet hours.':'Uses this device’s clock. The test buttons still play sound.');
  set('soundState',!sound?'Visual only':nightTime()?'Quiet hours · visual only':'Gentle chime · 3 levels');
  set('muteCaption',sound?'Mute chimes':'Enable chimes');
+ set('cardAgreed',agreedText());
  if(!sound)bell.stop();
 }
 function prepareAudio(){
@@ -1468,7 +1529,7 @@ async function askWake(){
 function finishGuide(){
  if(guideTick!==null){clearInterval(guideTick);guideTick=null}
  if(reviewUntil===Infinity)reviewUntil=Date.now()+90000;
- guide=null;bell.stop();renderReview();
+ guide=null;bell.stop();renderReview();paintLadder();
  if($('calm').open)close('calm');
  if(mode==='off')freeOutput();
 }
@@ -1477,12 +1538,21 @@ function clearAlert(){
  const was=alertStage;hideAlert();
  if(was&&!guide&&reviewUntil===Infinity){reviewUntil=Date.now()+90000;renderReview()}
 }
+function paintLadder(){
+ const step=guide&&guide.type==='auto'?3:alertStage;
+ show('ladder',step>0);
+ if(!step)return;
+ $('ladder').dataset.step=String(step);
+ set('ladderText',['Step 1 of 3 · a quiet nudge','Step 2 of 3 · chime and card','Step 3 of 3 · breathing guide'][step-1]);
+}
 function paintAlert(){
  document.body.dataset.alert=alertStage?String(alertStage):'';
  show('ambient',alertStage===2&&!guide);
- if(alertStage!==2)return;
- set('ambientTitle','Voices have stayed raised');
- set('ambientNote','Nobody has to be right first. A minute apart usually helps.');
+ if(alertStage===2){
+  set('ambientTitle','Voices have stayed raised');
+  set('ambientNote','We agreed: '+agreedText());
+ }
+ paintLadder();
 }
 // Three steps, not one alarm: the picture warms, then a chime and a card,
 // and only then the full guide.
@@ -1514,6 +1584,7 @@ function paintGuide(){
  if(guide.error)return;
  const message=age<10000?'Breathe at your own pace.':age<20000?'Let your hands and shoulders relax.':
    guide.stage<3?'Give each other a moment.':'Come back when everyone feels ready.';
+ if(tourNote)return set('guideNote',tourNote);
  set('guideNote',message+(!soundAllowed()?' · Visual only':''));
 }
 function showGuide(stage,type){
@@ -1530,6 +1601,7 @@ function showGuide(stage,type){
    ['Take a little break','When you’re ready, let one person speak at a time.']
  ][stage-1];
  set('calmTitle',msg[0]);set('activity',msg[1]);
+ set('agreedLine','We agreed: '+agreedText());show('agreedLine');paintLadder();
  set('guideSource',(type==='preview'?'Preview · ':mode==='demo'?'Demo · ':'')+(live()?'Microphone on':'Microphone off'));
  show('guideStop',live());show('exitPreview',!live()&&(type==='preview'||mode==='demo'));
  set('exitPreview',type==='preview'?'End preview':'End demo');
@@ -1573,7 +1645,7 @@ $('soundBox').addEventListener('close',()=>{if(!guide){bell.stop();if(mode==='of
 $('testSoft').onclick=()=>testTone(2);$('testMax').onclick=()=>testTone(3);
 $('limit').oninput=()=>{bell.stop();displayOptions()};
 $('limit').onchange=persist;
-for(const id of ['soundOn','night','from','to'])$(id).onchange=()=>{displayOptions();persist()};
+for(const id of ['soundOn','night','from','to','agreed'])$(id).onchange=()=>{displayOptions();persist()};
 $('guideTest').onclick=$('preview').onclick=previewAlert;
 $('guideStop').onclick=()=>stop();
 $('exitPreview').onclick=()=>{if(guide?.type!=='preview'&&mode==='demo')stop();else finishGuide()};
@@ -1714,7 +1786,7 @@ function cleanUp(){
 }
 function stop(msg=''){
  session++;mode='off';phase='';setupAfter=false;roomMode=false;
- clearReview();trialRoom=null;finishGuide();hideAlert();freeOutput();dropWake();cues.clear();cleanUp();
+ clearReview();trialRoom=null;finishGuide();hideAlert();endTour(false);freeOutput();dropWake();cues.clear();cleanUp();
  monitors.profiles.clear();monitors.reset();background=[];enrollId=null;mutedText='';
  for(const d of ['setup','train','settings','soundBox'])if($(d).open)close(d);
  $('setupList').replaceChildren();$('only').checked=false;$('meAgree').checked=false;$('allAgree').checked=false;
@@ -1921,6 +1993,21 @@ const messages={
  muted:['Reminders paused','Check-ins and requests for a break are still available.']
 };
 function signed(n){return (Math.round(n)>0?'+':'')+Math.round(n)}
+// The big number was engineer language. Say it in words, keep the figure below.
+function loudWord(level,threshold){
+ if(level>=threshold+5)return 'Much louder';
+ if(level>=threshold)return 'Louder';
+ if(level>=2.5)return 'A bit louder';
+ if(level<=-3)return 'Quieter';
+ return 'About usual';
+}
+function pitchWord(pct){
+ if(pct>=14)return 'Much higher';
+ if(pct>=5)return 'Higher';
+ if(pct>=2)return 'A bit higher';
+ if(pct<=-6)return 'Lower';
+ return 'About usual';
+}
 function display(r,t,notify=true){
  if(notify)guideForVoice(r,t);
  lastResult=r;renderReview(t);
@@ -1935,10 +2022,12 @@ function display(r,t,notify=true){
  // measured. Say that, rather than leaving three empty dashes on screen.
  const overlapping=!r.voice&&r.cross;
  set('speaker',r.id!==null&&r.voice?(live()?names[r.id]+'?':'Demo voice '+(r.id+1)):overlapping?'Several at once':r.state==='mixed'?'Unclear':r.state==='unmatched'?'Unknown':r.voice?(monitors.profiles.size?'Unknown':'Unassigned'):'—');
- set('level',r.voice?signed(r.level)+' dB':'—');
- set('pitch',r.voice?signed(100*(Math.pow(2,r.pitch/12)-1))+'%':'—');
- set('basis',overlapping?'Not measurable while voices overlap':r.id!==null&&r.voice?'vs. own voice':'vs. usual speech');
- set('pitchBasis',$('basis').textContent);
+ const pct=100*(Math.pow(2,r.pitch/12)-1);
+ const against=r.id!==null&&r.voice?' vs. their own voice':' vs. usual talking';
+ set('level',r.voice?loudWord(r.level,options().threshold):'—');
+ set('pitch',r.voice?pitchWord(pct):'—');
+ set('basis',overlapping?'Not measurable while voices overlap':r.voice?signed(r.level)+' dB'+against:'vs. usual speech');
+ set('pitchBasis',overlapping?'Not measurable while voices overlap':r.voice?signed(pct)+'%'+against:'vs. usual speech');
  const cross=r.state==='crosstalk';
  history.push({t,voice:r.voice||cross,level:r.level,raised:cross||r.level>=options().threshold});
  history=history.filter(p=>p.t>=t-60000);
@@ -1989,12 +2078,61 @@ function chooseScene(key){
  for(let i=0;i<120;i++)simulate(demoAt-6000+i*50,false);
 }
 for(const [key,name] of scenarios){
- const btn=document.createElement('button');btn.textContent=name;btn.dataset.key=key;btn.onclick=()=>chooseScene(key);$('examples').append(btn)
+ const btn=document.createElement('button');btn.textContent=name;btn.dataset.key=key;
+ btn.onclick=()=>{endTour(false);chooseScene(key)};$('examples').append(btn)
 }
+// A one-minute tour over the real demo. Captions follow what actually happens:
+// the ladder steps are waited for, never faked.
+const tourScript=[
+ {scene:'talk',text:'This is normal talking. The monitor watches and does nothing.',until:{ms:6000}},
+ {scene:'laugh',text:'Laughter is loud too. It hears the short bursts and holds reminders back.',until:{ms:6500}},
+ {scene:'argue',text:'Now voices stay raised, and two people are talking over each other.',until:{stage:1}},
+ {text:'Step 1 of 3: the picture turns orange. No sound, and nothing covers the screen.',until:{ms:5500}},
+ {text:'If the room calms down now, it fades away and nothing else happens.',until:{stage:2}},
+ {text:'Step 2 of 3: a soft chime and a small card. Press Pause together, or Not now.',until:{ms:7000}},
+ {text:'Still raised. Every step needs fresh raised speech, so a quiet room never gets here.',until:{stage:3}},
+ {text:'Step 3 of 3: the breathing guide. Anyone can dismiss it or start a reset.',until:{ms:9000}}
+];
+function tourPaint(){
+ const step=tour?tourScript[tour.i]:null;
+ show('tour',!!step);
+ if(!step)return;
+ set('tourCount',(tour.i+1)+' of '+tourScript.length);
+ set('tourText',step.text);tourNote=step.text;
+}
+function endTour(finished){
+ if(!tour)return;
+ tour=null;tourNote='';
+ if(tourTimer){clearInterval(tourTimer);tourTimer=null}
+ show('tour',false);
+ if(mode==='demo')note(finished?'That is the whole thing. Try an example below, or End demo and set it up for real.'
+   :'Tour stopped. Try an example below, or End demo and set it up for real.');
+}
+function tourNext(){
+ if(!tour)return;
+ tour.i++;
+ if(tour.i>=tourScript.length){endTour(true);return}
+ tour.at=Date.now();
+ const step=tourScript[tour.i];
+ if(step.scene)chooseScene(step.scene);
+ tourPaint();
+}
+function tourTick(){
+ if(!tour)return;
+ if(mode!=='demo'){endTour(false);return}
+ const u=tourScript[tour.i].until,age=Date.now()-tour.at;
+ if(u.stage!==undefined){if((guide?3:alertStage)>=u.stage||age>26000)tourNext();return}
+ if(age>=u.ms)tourNext();
+}
+$('tourSkip').onclick=()=>endTour(false);
+$('printCardBtn').onclick=()=>window.print();
 $('demo').onclick=()=>{
  if(mode!=='off')return;
  prepareAudio();note();mode='demo';phase='listen';refreshActions();
  chooseScene('talk');tick=setInterval(()=>simulate(Date.now()),50);
+ tour={i:-1,at:0};tourNext();
+ if(tourTimer)clearInterval(tourTimer);
+ tourTimer=setInterval(tourTick,250);
 }
 let points=0;
 function drawPoints(){
