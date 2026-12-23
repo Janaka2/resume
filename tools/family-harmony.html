@@ -418,6 +418,59 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  .roomView .badge{padding:5px 9px}
 }
 
+/* ---- Bell mode ---- */
+.modeSwitch{display:inline-flex;background:#e6eeea;border:1px solid var(--line);border-radius:13px;padding:3px;gap:3px}
+.modeSwitch button{min-height:36px;padding:7px 15px;border-radius:10px;font-size:.88rem;color:var(--sub)}
+.modeSwitch button[aria-pressed="true"]{background:var(--white);color:var(--ink);box-shadow:0 1px 4px #16483c1f}
+.modeSwitch button:hover{background:#f2f8f5}
+.modeSwitch button[aria-pressed="true"]:hover{background:var(--white)}
+.bellPanel{border-top:1px solid var(--line);padding:20px;display:grid;gap:18px}
+.meterHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.meterHead b{font-size:clamp(1.5rem,4.4vw,2.3rem);letter-spacing:-.03em;font-family:var(--serif);font-weight:500}
+.meterHead span{font-size:.88rem;color:var(--sub)}
+.meterBar{position:relative;height:30px;border-radius:9px;background:#e9efeb;overflow:hidden}
+.meterBar>b{position:absolute;inset:0 auto 0 0;width:0;border-radius:9px;background:#5d9e86;transition:width .14s linear,background .25s}
+.meterBar[data-band="1"]>b{background:#d9a236}
+.meterBar[data-band="2"]>b{background:#d4751f}
+.meterBar[data-band="3"]>b{background:#bf3f18}
+.meterBar>i{position:absolute;top:0;bottom:0;width:2px;background:#ffffffc4;box-shadow:0 0 0 1px #16483c1a}
+.meterKey{display:flex;justify-content:space-between;font-size:.78rem;color:var(--sub)}
+.bellLevels{display:grid;gap:8px}
+.bellRow{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;
+ background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+.bellRow.lit{background:#fdf3e2;border-color:#e9cb94}
+.bellDot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:#fff;background:#d9a236}
+.bellRow:nth-child(2) .bellDot{background:#d4751f}
+.bellRow:nth-child(3) .bellDot{background:#bf3f18}
+.bellRow:nth-child(4) .bellDot{background:#8d3410}
+.bellWhat strong{display:block;font-size:.95rem;letter-spacing:-.02em}
+.bellWhat small{color:var(--sub);font-size:.82rem}
+.bellSound{font-size:.86rem;color:var(--ink);font-weight:600;text-align:right}
+.bellRow button{min-height:38px;padding:8px 13px;border:1px solid var(--line);background:var(--white);border-radius:10px;font-size:.84rem}
+.bellTune{display:grid;gap:14px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:16px}
+.bellTune .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.9rem;font-weight:600}
+.bellTune output{font-weight:650;color:var(--teal);font-variant-numeric:tabular-nums}
+.bellTune input[type=range]{width:100%;margin:0;display:block;min-width:0;accent-color:var(--teal)}
+.bellTune .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bellTune select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--white)}
+.bellTune p{margin:0;font-size:.84rem;color:var(--sub);line-height:1.45}
+.skipRow{display:flex;gap:11px;align-items:flex-start;cursor:pointer}
+.skipRow input{margin:2px 0 0;width:18px;height:18px;accent-color:var(--teal);flex-shrink:0}
+.skipRow strong{display:block;font-size:.9rem}
+.skipRow small{color:var(--sub);font-size:.83rem;line-height:1.45}
+@media(max-width:640px){.bellTune .pair{grid-template-columns:1fr}
+ .bellRow{grid-template-columns:auto 1fr auto}.bellSound{grid-column:2;text-align:left;font-size:.82rem;color:var(--sub)}}
+/* A glance is enough, but it is never required: the sound is the signal. */
+body[data-ring] .scene:after{content:'';position:absolute;inset:0;pointer-events:none;transition:background .3s}
+body[data-ring="1"] .scene:after{background:#d9a23642}
+body[data-ring="2"] .scene:after{background:#d4751f52}
+body[data-ring="3"] .scene:after{background:#bf3f1859}
+body[data-ring="4"] .scene:after{background:#8d341066}
+body.simple .panel.family,body.simple .panel.points,body.simple .monitor .stats,
+body.simple .monitor .history,body.simple #review,body.simple #rated,body.simple #prompt,
+body.simple #ladder,body.simple #signal,body.simple .chimeRow .together,body.simple #reset{display:none!important}
+body.simple .layout{grid-template-columns:1fr}
+@media(prefers-reduced-motion:reduce){.meterBar>b{transition:none}body[data-ring] .scene:after{transition:none}}
 </style>
 </head>
 <body>
@@ -433,6 +486,10 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
 <main class="wrap">
  <div class="titlebar">
   <h1 id="pageTitle">Conversation monitor</h1>
+  <div class="modeSwitch" role="group" aria-label="Which mode">
+   <button id="modeBell" aria-pressed="true">Bell mode</button>
+   <button id="modeFull" aria-pressed="false">Full monitor</button>
+  </div>
   <a id="viewLink" class="outline viewLink" href="#room"><i data-icon="screen"></i><span id="viewName">Room view</span></a>
   <span class="privacy"><i data-icon="shield"></i>Audio stays on this device</span>
  </div>
@@ -454,6 +511,37 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
       <button class="light" id="stop" hidden><i data-icon="stop"></i><span id="stopText">Stop</span></button>
       <button class="ghost" id="laugh" hidden><i data-icon="laugh"></i><span id="laughText">Just laughing</span></button>
      </div>
+    </div>
+   </div>
+   <div id="bellPanel" class="bellPanel" hidden>
+    <div>
+     <div class="meterHead"><b id="zoneNow">Normal</b><span id="lastRing">No sounds yet</span></div>
+     <div class="meterBar" id="meterBar" role="img" aria-label="How loud the room is compared with normal talking"><b id="meterFill"></b><i id="markA"></i><i id="markB"></i><i id="markC"></i></div>
+     <div class="meterKey"><span>Normal talking</span><span id="meterTop">+20 dB</span></div>
+    </div>
+    <div class="bellLevels" id="bellLevels"></div>
+    <div class="bellTune">
+     <div>
+      <div class="row"><label for="bellFirst">First sound when a voice is</label><output id="bellFirstLabel" for="bellFirst">+6 dB</output></div>
+      <input id="bellFirst" type="range" min="3" max="14" step="1" value="6" autocomplete="off">
+      <p>Louder than this family's normal talking, which the tool measures when you start. Turn it up if someone here is naturally loud.</p>
+     </div>
+     <div>
+      <div class="row"><label for="bellGap">Gap between the steps</label><output id="bellGapLabel" for="bellGap">+4 dB</output></div>
+      <input id="bellGap" type="range" min="2" max="8" step="1" value="4" autocomplete="off">
+     </div>
+     <div class="pair">
+      <div>
+       <div class="row"><label for="bellHold">“Still going” sound after</label></div>
+       <select id="bellHold" autocomplete="off"><option value="5">5 seconds</option><option value="8" selected>8 seconds</option><option value="12">12 seconds</option></select>
+      </div>
+      <div>
+       <div class="row"><label for="soundSet">Which sounds</label></div>
+       <select id="soundSet" autocomplete="off"></select>
+      </div>
+     </div>
+     <label class="skipRow"><input type="checkbox" id="skipLaugh" checked autocomplete="off"><span><strong>Stay quiet for laughter</strong><small>Laughing is loud too. This leaves it alone, so the sounds keep meaning something.</small></span></label>
+     <p>Press ▶ on any step to learn its sound. Volume and quiet hours are under Chime &amp; display.</p>
     </div>
    </div>
    <div class="chimeRow">
@@ -511,7 +599,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
 </main>
 <dialog id="soundBox" aria-labelledby="soundTitle">
  <div class="row"><h2 id="soundTitle">Chime &amp; display</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
- <p>A sustained rise in voice level turns the whole screen amber with a quiet tone, then deepens it with a clearer chime and large letters, and only then opens the shared breathing guide. Anyone can also select “Angry” or “Need a pause” to ask for help.</p>
+ <p>In <b>Bell mode</b> a sound plays as soon as a voice gets loud, and a louder one for each step above that. In <b>Full monitor</b> a sustained rise warms the whole screen with a quiet tone, then deepens it with a clearer chime, and only then opens the breathing guide. The volume below applies to both.</p>
  <label for="agreed">What our chime means</label>
  <select id="agreed" autocomplete="off">
   <option value="0">Stop talking, take one breath, then one person speaks</option>
@@ -622,14 +710,47 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
 <dialog id="helpBox" aria-labelledby="guideTitle">
  <div class="row"><h2 id="guideTitle">How to use this</h2><button class="icon" data-close aria-label="Close"><i data-icon="x"></i></button></div>
  <div class="lede">
-  <p><b>What it does.</b> It listens to how loud voices are. When voices stay raised, it asks the room to take a short pause.</p>
-  <p><b>What it does not do.</b> It never records. It cannot hear your words. It cannot tell anger from excitement.</p>
+  <p><b>What it does.</b> It listens to how loud voices are. When someone gets loud, it plays a sound, so everyone hears how loud the room has got without anyone looking at a screen.</p>
+  <p><b>What it does not do.</b> It never records. It cannot hear your words. It cannot tell anger from excitement — only loud from not loud.</p>
  </div>
 
- <h3>1. Try the demo first</h3>
- <p>Press <b>Show me how it works</b>. The microphone stays off. It plays a one-minute tour — normal talking, laughter, then an argument — with a line on screen explaining each thing as it happens. Watch it once together before you use it for real. You can press <b>Skip</b> and try the examples yourself at any time.</p>
+ <h3>1. Pick a mode</h3>
+ <p>There are two, and the switch is at the top of the page.</p>
+ <table>
+  <tr><td><b>Bell mode</b></td><td>The simple one, and the one to start with. A voice gets loud, a sound plays. Four steps, four different sounds. Nothing covers the screen, nothing asks you to do anything.</td></tr>
+  <tr><td><b>Full monitor</b></td><td>The longer version: it waits to be sure, then builds up to a shared breathing guide. It also has voice profiles, a family check-in and points.</td></tr>
+ </table>
+ <p>This guide is about <b>Bell mode</b>. Sections 8 onwards are the full monitor.</p>
 
- <h3>2. Start listening</h3>
+ <h3>2. The four sounds</h3>
+ <p>Each step has its own sound, so your ears tell you how loud you got. Press <b>▶ Hear it</b> on each one now, together, so everybody knows them before they matter.</p>
+ <table>
+  <tr><td><b>1 · A bit loud</b></td><td>A bicycle bell. A nudge, nothing more.</td></tr>
+  <tr><td><b>2 · Loud</b></td><td>A boing.</td></tr>
+  <tr><td><b>3 · Very loud</b></td><td>A slide whistle.</td></tr>
+  <tr><td><b>4 · Still going</b></td><td>A sad trombone, and it comes back every few seconds until the room settles.</td></tr>
+ </table>
+ <p>They are deliberately silly. A funny noise in the middle of a row changes the mood far better than a telling-off does, and that is the whole point — not to judge anyone, just to make everyone notice.</p>
+ <p>If silly is wrong for your house, switch <b>Which sounds</b> to <b>Gentle chimes</b>: the same four steps, played as plain bells.</p>
+ <p>A voice that starts loud skips straight to the step it deserves. It does not climb through 1 and 2 first.</p>
+
+ <h3>3. Setting it for your family</h3>
+ <p>When it starts, it measures how this family normally talks. Every step is counted from that, not from a fixed volume, so a loud household is not punished for being loud.</p>
+ <ul>
+  <li><b>First sound when a voice is</b> — how far above your normal talking the first sound comes. Start at +6. Too many sounds? Raise it. Not catching anything? Lower it.</li>
+  <li><b>Gap between the steps</b> — how much louder each next step is.</li>
+  <li><b>“Still going” sound after</b> — how long a loud room has to stay loud before the fourth sound repeats.</li>
+  <li><b>Stay quiet for laughter</b> — on by default. Laughing is loud, and a bell every time the family laughs would teach everyone to ignore it.</li>
+ </ul>
+ <p>Volume is under <b>Chime &amp; display</b>. Test it from where you actually sit, not next to the laptop.</p>
+
+ <h3>4. Try the demo first</h3>
+ <p>Press <b>Show me how it works</b>. The microphone stays off. It plays a short tour — normal talking, then a raised voice — so you hear the sounds in context. Press <b>Skip</b> and try the examples yourself at any time.</p>
+
+ <h3>5. Agree what the sounds mean</h3>
+ <p>The tool only makes a noise. What happens next is yours to agree, before you need it. Something like: <i>when a sound plays, whoever is talking finishes their sentence and then stops.</i> Agreeing beforehand is what turns a noise into a habit.</p>
+
+ <h3>6. Start listening</h3>
  <ol>
   <li>Put the laptop on a table near where you sit. Do not move it afterwards.</li>
   <li>Tell everyone in the room. Everyone must agree, children too.</li>
@@ -639,7 +760,19 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  </ol>
  <p>This takes under a minute. Leave <b>Remember this room</b> ticked and next time it takes a few seconds.</p>
 
- <h3>3. What the screen is telling you</h3>
+ <h3>7. If it gets it wrong in Bell mode</h3>
+ <table>
+  <tr><td>It never makes a sound</td><td>Lower <b>First sound when a voice is</b>. Check the volume under Chime &amp; display, and that the right microphone is selected.</td></tr>
+  <tr><td>It plays all the time</td><td>Raise <b>First sound when a voice is</b>. Make sure <b>Stay quiet for laughter</b> is ticked. Move the laptop away from the TV.</td></tr>
+  <tr><td>The TV sets it off</td><td>It cannot tell a television from a person. Turn it down, move the laptop, or use Full monitor with voice profiles.</td></tr>
+  <tr><td>It is annoying rather than helpful</td><td>Switch to <b>Gentle chimes</b>, raise the first step, and turn the volume down. If it still feels like being told off, stop using it. This is not worth an argument of its own.</td></tr>
+ </table>
+
+ <hr>
+ <h3>8. The full monitor</h3>
+ <p>Everything below here is the other mode. It is slower and more careful: instead of answering loudness straight away, it waits for voices to stay raised, then builds up to a shared breathing guide. It also adds voice profiles, a family check-in and points. Switch with <b>Full monitor</b> at the top of the page.</p>
+
+ <h3>9. What the screen is telling you</h3>
  <table>
   <tr><td>Listening for voices</td><td>Quiet, or no clear speech.</td></tr>
   <tr><td>Usual conversation</td><td>Normal talking. Nothing to do.</td></tr>
@@ -650,7 +783,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
   <tr><td>Sound is unclear</td><td>Too many sounds at once. Nothing is measured.</td></tr>
  </table>
 
- <h3>4. What happens when voices stay raised</h3>
+ <h3>10. What happens when voices stay raised</h3>
  <p>Nobody watches a laptop in the middle of an argument, so the signal has to reach you without being looked at. Three steps, each one bigger than the last:</p>
  <ol>
   <li><b>The whole screen turns amber and breathes slowly</b>, with a quiet tone. You catch it out of the corner of your eye, from across the room.</li>
@@ -660,11 +793,11 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <p>The slow pulse is the same rhythm as the breathing guide. Watching it is already the pause.</p>
  <p>It only moves to the next step while voices stay raised. In a quiet room, nothing happens. Anyone can press <b>Pause now</b>, or the space bar, at any moment.</p>
 
- <h3>5. Agree what the chime means, before you need it</h3>
+ <h3>11. Agree what the chime means, before you need it</h3>
  <p>The chime is not a judge. It is a reminder you all chose together. Pick what it means in <b>Chime &amp; display</b>, under <b>What our chime means</b>. Your choice is then shown on the pause screen, so nobody has to remember it. Press <b>Preview alert</b> so everyone has heard the sound once.</p>
  <p><button type="button" class="outline" id="printCardBtn">Print a card for the fridge</button></p>
 
- <h3>6. If it gets it wrong</h3>
+ <h3>12. If it gets it wrong</h3>
  <table>
   <tr><td>It chimed while we were laughing</td><td>Press <b>Just laughing</b> for 30 quiet seconds, or <b>False alarm</b>.</td></tr>
   <tr><td>It never chimes</td><td>Sound filters, then choose <b>Sooner</b>.</td></tr>
@@ -676,18 +809,18 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  </table>
  <p>Rating a reminder <b>Helpful</b>, <b>Too late</b> or <b>False alarm</b> also tunes it slowly over time. Rating is optional.</p>
 
- <h3>7. Voice profiles (optional)</h3>
+ <h3>13. Voice profiles (optional)</h3>
  <p>Without them, everyone is compared with one room average. A naturally loud or high voice then gets more reminders than a quiet one. With a profile, each person is compared with their own normal voice. This is the single best way to make it fair.</p>
  <p>To add one: <b>Voice profiles</b>, <b>Set up</b>, <b>Add voice</b>. That person speaks alone for about twenty seconds while the others stay quiet. A name on screen is always a guess. Profiles are deleted the moment you stop listening.</p>
 
- <h3>8. Talk it through</h3>
+ <h3>14. Talk it through</h3>
  <p>This works with the microphone off. One person says what happened. The other says back what they heard, in their own words. Then you pick one small change together. Use it when everyone is calm, not in the middle of an argument. Anyone can pass.</p>
 
- <h3>9. Leaving it on in the living room</h3>
+ <h3>15. Leaving it on in the living room</h3>
  <p>Open <b>Room view</b> and bookmark that link. It shows the big picture only, with no names or numbers. Keep the tab visible and the laptop plugged in. Listening stops by itself if you hide the tab, close the laptop or press <b>Stop listening</b>. Stop it before guests arrive.</p>
 
  <h3>What it cannot do</h3>
- <p>It hears loudness and tone, nothing else. A quiet, cold argument may never set it off. It can mistake an excited, happy room for an angry one. Only the people in the room know how they really feel, so the check-in list and <b>Pause now</b> matter as much as the microphone does.</p>
+ <p>It hears loudness and tone, nothing else. A quiet, cold argument may never set it off, and a cheerful, noisy one will. Bell mode in particular does not try to tell anger from excitement — it measures loudness, and that is all it claims to do. Only the people in the room know how they really feel.</p>
 
  <h3>Privacy</h3>
  <p>No recording. No words. No camera. Nothing is sent anywhere. Voice profiles are erased when you stop. Names, check-ins and points disappear when you reload the page. If you ticked <b>Remember this room</b>, only sound levels, your settings and rating totals are kept in this browser. Remove them with <b>Sound filters</b>, then <b>Forget room</b>.</p>
@@ -750,7 +883,7 @@ kbd{font:500 .73rem var(--sans);border:1px solid #ffffff70;border-radius:5px;pad
  <p>When the chime sounds: <b id="cardAgreed"></b></p>
  <p class="cardHead">The three steps</p>
  <ol>
-  <li><b>The screen turns amber and breathes</b>, with a quiet tone. Just notice it.</li>
+  <li><b>The screen turns amber and breathes</b>, with a quiet tone. Just notice it. <i>(Full monitor)</i></li>
   <li><b>The screen deepens and says “Let’s pause”</b>, with a clearer chime. Press “Pause together”, or “Not now”.</li>
   <li><b>The breathing circle fills the screen.</b> Voices stayed raised. Take the pause.</li>
  </ol>
@@ -894,6 +1027,12 @@ function snapshot(p){
   limit:inRange(p.limit,10,100)?Math.round(p.limit/5)*5:65,
   soundOn:p.soundOn===true,night:p.night===true,from:time(p.from,'22:00'),to:time(p.to,'07:00'),
   agreed:[0,1,2].includes(p.agreed)?p.agreed:0,
+  simple:p.simple!==false,
+  bellFirst:inRange(p.bellFirst,3,14)?Math.round(p.bellFirst):6,
+  bellGap:inRange(p.bellGap,2,8)?Math.round(p.bellGap):4,
+  bellHold:[5,8,12].includes(p.bellHold)?p.bellHold:8,
+  bellSet:['funny','gentle'].includes(p.bellSet)?p.bellSet:'funny',
+  skipLaugh:p.skipLaugh!==false,
   ratings:ratings(p.ratings||{})}
 }
 function loadRoom(){
@@ -989,6 +1128,150 @@ class Bell {
 }
 
 return {Bell,Reminders,BELL_LENGTH,quietAt,breath};
+})();
+// Bell mode. One job: when a voice gets loud, play a sound that says how loud,
+// loudly enough that nobody has to look at the screen. Every sound is generated
+// here from maths — no files, no network, no speech.
+const {Noises,SOUND_SETS,LoudWatch,ZONES}=(function(){
+const TAU=Math.PI*2;
+const ZONES=['Normal','A bit loud','Loud','Very loud','Still going'];
+// Match the sounds for loudness, not for peak: a short ting and a long trombone
+// with the same peak are not heard as equally loud. Then the step alone decides
+// how loud it plays, and the ladder is a ladder.
+function normalise(d,target=.3,ceiling=.95){
+ let peak=0,energy=0;
+ for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>peak)peak=v;energy+=d[i]*d[i]}
+ const rms=Math.sqrt(energy/Math.max(1,d.length));
+ if(peak<1e-6||rms<1e-9)return;
+ const k=Math.min(target/rms,ceiling/peak);
+ for(let i=0;i<d.length;i++)d[i]*=k;
+}
+// A bicycle bell: two quick inharmonic tings. Friendly, impossible to mistake.
+function bike(d,r){
+ const strike=(at,gain)=>{
+  for(let i=Math.floor(at*r);i<d.length;i++){
+   const t=i/r-at;let v=0;
+   for(const [hz,w,dec] of [[2093,1,.3],[2637,.52,.24],[3322,.3,.17],[4186,.15,.1]])
+    v+=w*Math.sin(TAU*hz*t)*Math.exp(-t/dec);
+   d[i]+=gain*v*(1-Math.exp(-t*500));
+  }
+ };
+ strike(0,1);strike(.16,.78);
+}
+// A cartoon spring: pitch drops fast and wobbles on the way down.
+function boing(d,r){
+ let ph=0;
+ for(let i=0;i<d.length;i++){
+  const t=i/r;
+  const hz=(112+640*Math.exp(-t*6.8))*(1+.44*Math.sin(TAU*17*t)*Math.exp(-t*2.2));
+  ph+=TAU*hz/r;
+  d[i]=(Math.sin(ph)+.24*Math.sin(3*ph)+.09*Math.sin(5*ph))*Math.exp(-t*2.7)*(1-Math.exp(-t*260));
+ }
+}
+// A slide whistle: up quickly, down slowly, with a little breath in it.
+function whistle(d,r){
+ let ph=0,air=0;const L=d.length/r;
+ for(let i=0;i<d.length;i++){
+  const t=i/r,u=t/L;
+  const curve=u<.42?u/.42:1-(u-.42)/.58;
+  const hz=640+1460*Math.pow(Math.max(0,curve),.8);
+  ph+=TAU*hz/r;
+  air=air*.72+(Math.random()*2-1)*.28;
+  const env=Math.min(1,t*30)*Math.min(1,Math.max(0,L-t)*8);
+  d[i]=(Math.sin(ph)*.92+Math.sin(2*ph)*.07+air*.09)*env;
+ }
+}
+// Wah-wah-wah-waaah. Four falling brass notes, the last one sliding away.
+function trombone(d,r){
+ for(const [at,dur,from,to] of [[0,.33,247,233],[.35,.33,233,220],[.7,.33,220,208],[1.05,1.1,208,156]]){
+  let ph=0;const s=Math.floor(at*r),e=Math.min(d.length,Math.floor((at+dur)*r));
+  for(let i=s;i<e;i++){
+   const t=(i-s)/r,u=t/dur;
+   ph+=TAU*(from+(to-from)*Math.pow(u,1.8))/r;
+   const wah=.45+.55*Math.abs(Math.sin(Math.PI*(dur>.6?2.1:3.2)*t));
+   let v=0;
+   for(let k=1;k<=8;k++)v+=Math.sin(ph*k)/k*(k<=2?1:wah);
+   d[i]+=v*Math.min(1,t*40)*Math.min(1,Math.max(0,dur-t)*10)*.34;
+  }
+ }
+}
+// The quiet alternative: the same struck bell, at four pitches and lengths.
+const chime=(strikes,hz)=>(d,r)=>{
+ for(let n=0;n<strikes;n++){
+  const at=n*.4;
+  for(let i=Math.floor(at*r);i<d.length;i++){
+   const t=i/r-at;let v=0;
+   for(const [m,w,dec] of [[1,1,1.25],[1.004,.17,1],[2,.28,.78],[2.76,.1,.48],[4.07,.05,.22]])
+    v+=w*Math.sin(TAU*hz*m*t)*Math.exp(-t/dec);
+   d[i]+=v*(1-Math.exp(-t*45))*Math.pow(.86,n);
+  }
+ }
+};
+const SOUND_SETS=[
+ {id:'funny',name:'Funny sounds',levels:[
+  {name:'Bicycle bell',seconds:.85,render:bike},
+  {name:'Boing',seconds:1.05,render:boing},
+  {name:'Slide whistle',seconds:1.1,render:whistle},
+  {name:'Sad trombone',seconds:2.35,render:trombone}]},
+ {id:'gentle',name:'Gentle chimes',levels:[
+  {name:'One chime',seconds:1.7,render:chime(1,523.25)},
+  {name:'Two chimes',seconds:2.1,render:chime(2,466.16)},
+  {name:'Three chimes',seconds:2.5,render:chime(3,392)},
+  {name:'Four low chimes',seconds:3.2,render:chime(4,293.66)}]}];
+const setOf=id=>SOUND_SETS.find(x=>x.id===id)||SOUND_SETS[0];
+const specOf=(id,level)=>setOf(id).levels[Math.min(4,Math.max(1,level))-1];
+// Louder with every step, with the user's ceiling on top. Step one still has to
+// carry across a room, so nothing here is a hint.
+const gain=(level,limit)=>[.42,.62,.82,1][Math.min(4,Math.max(1,level))-1]*.78*Math.max(0,Math.min(1,limit/100));
+class Noises {
+ constructor(){this.ac=null;this.cache=new Map();this.player=null}
+ arm(ac){if(this.ac!==ac){this.stop();this.ac=ac;this.cache.clear()}}
+ seconds(id,level){return specOf(id,level).seconds}
+ label(id,level){return specOf(id,level).name}
+ play(id,level,limit){
+  const c=this.ac;if(!c||c.state!=='running')return false;
+  try{
+   this.stop();
+   const key=id+'/'+level;
+   let buffer=this.cache.get(key);
+   if(!buffer){
+    const spec=specOf(id,level);
+    buffer=c.createBuffer(1,Math.ceil(spec.seconds*c.sampleRate),c.sampleRate);
+    const data=buffer.getChannelData(0);spec.render(data,c.sampleRate);normalise(data);
+    this.cache.set(key,buffer);
+   }
+   const player=c.createBufferSource(),volume=c.createGain();
+   player.buffer=buffer;volume.gain.value=gain(level,limit);
+   player.connect(volume);volume.connect(c.destination);
+   player.onended=()=>{player.disconnect();volume.disconnect();if(this.player===player)this.player=null};
+   player.start();this.player=player;return true;
+  }catch{return false}
+ }
+ stop(){if(this.player){try{this.player.stop()}catch{}this.player=null}}
+ close(){this.stop();this.cache.clear();this.ac=null}
+}
+// No pressure integrator and no speaker matching: loud is loud, and it answers
+// at once. The only memory it keeps is which step already rang in this episode,
+// so one raised voice does not play four sounds on its way up.
+class LoudWatch {
+ constructor(){this.clear()}
+ clear(){this.step=0;this.quietSince=0;this.lastRing=0;this.lastHold=0}
+ // over: decibels above normal talking, or null when nothing is being said.
+ read(t,over,limits,hold){
+  if(over===null||over<limits[0]){
+   if(!this.quietSince)this.quietSince=t;
+   if(t-this.quietSince>=3500)this.clear();
+   return 0;
+  }
+  this.quietSince=0;
+  const band=over>=limits[2]?3:over>=limits[1]?2:1;
+  if(t-this.lastRing<1100)return 0;
+  if(band>this.step){this.step=band;this.lastRing=this.lastHold=t;return band}
+  if(band>=2&&t-this.lastHold>=hold){this.lastRing=this.lastHold=t;return 4}
+  return 0;
+ }
+}
+return {Noises,SOUND_SETS,LoudWatch,ZONES};
 })();
 const {VoiceMonitor,extractFrame,clip,q,describe,recognize,movingVoice}=(function(){
 // Local, short-window acoustic features. No raw audio leaves extractFrame().
@@ -1142,6 +1425,23 @@ class VoiceMonitor {
   }
   clearPressure(){this.pressure=0;this.roomPressure=0;this.prompt=false;this.lastTime=0;this.speaker=null}
   clearWindow(){this.frames=[];this.laughUntil=0;this.vote=null;this.votes=0;this.clearPressure()}
+  // Bell mode's whole measurement: how far above normal talking the room is
+  // right now. Overlapping and clipped frames count — they are loud by
+  // definition — but a closing door or a dropped pan is not speech and is left
+  // out, so the bell stays trustworthy.
+  // Laughter is loud, and in bell mode loud is the only thing measured. This
+  // reuses the burst test the full monitor already relies on, so a happy room
+  // does not get told off.
+  laughing(t){
+    if(shortBursts(this.frames.slice(-29)))this.laughUntil=t+2400;
+    return t<this.laughUntil;
+  }
+  loudness(t,window=600){
+    if(!this.baseline)return null;
+    const recent=[];
+    for(const v of this.frames)if(v.t>t-window&&(v.voice||v.mixed))recent.push(v.db);
+    return recent.length<3?null:q(recent,.7)-this.baseline.level;
+  }
   ignore(t,duration){this.snoozeUntil=t+duration;this.clearWindow()}
   forget(id){this.profiles.delete(id);this.clearWindow()}
   startProfile(id){this.clearWindow();this.training={id,voices:[]}}
@@ -1401,7 +1701,8 @@ const AGREED=['Stop talking, take one breath, then one person speaks at a time.'
 const agreedText=()=>AGREED[Number($('agreed').value)]||AGREED[0];
 function note(s=''){set('feedback',s);show('feedback',!!s)}
 function title(a,b){set('headline',a);set('hint',b)}
-const cues=new Reminders(),bell=new Bell();
+const cues=new Reminders(),bell=new Bell(),noises=new Noises(),watch=new LoudWatch();
+let simple=true,lastRing=null,lastOver=null,ringTimer=null;
 let tour=null,tourTimer=null,tourNote='';
 let auxiliary=null,excludeUntil=0,guide=null,guideTick=null,alertStage=0,roomMode=false,lock=null,wakeMessage='',wakeRetry=0,lastMinute=-1;
 let roomView=false;
@@ -1421,7 +1722,8 @@ function persist(){
  if(!remember)return;
  const ok=saveRoom({calibration:room,ratings:score,sensitivity:baseValue(),
     soundOn:$('soundOn').checked,night:$('night').checked,limit:Number($('limit').value),agreed:Number($('agreed').value),
-    from:$('from').value,to:$('to').value});
+    from:$('from').value,to:$('to').value,simple,bellSet:soundSet(),skipLaugh:$('skipLaugh').checked,
+    bellFirst:Number($('bellFirst').value),bellGap:Number($('bellGap').value),bellHold:Number($('bellHold').value)});
  saveError=ok?'':'Browser storage unavailable. Changes may be lost on reload.';
  if(!ok)note(saveError);
 }
@@ -1496,18 +1798,18 @@ function displayOptions(){
  if(!sound)bell.stop();
 }
 function prepareAudio(){
- if(live()){bell.arm(context);return context}
+ if(live()){bell.arm(context);noises.arm(context);return context}
  const C=window.AudioContext||window.webkitAudioContext;
  if(!C)return null;
  try{
   if(!auxiliary||auxiliary.state==='closed')auxiliary=new C();
-  bell.arm(auxiliary);
+  bell.arm(auxiliary);noises.arm(auxiliary);
   if(auxiliary.state!=='running')auxiliary.resume().catch(()=>{});
   return auxiliary
  }catch{return null}
 }
 function freeOutput(){
- bell.close();
+ bell.close();noises.close();
  if(auxiliary){auxiliary.close().catch(()=>{});auxiliary=null}
  excludeUntil=0;
 }
@@ -1530,6 +1832,98 @@ function playBell(stage,testing=false){
   if((testing&&$('soundBox').open)||(!testing&&guide))if(!strike())set(testing?'testResult':'guideNote','Sound unavailable. Check browser audio settings.');
  }).catch(()=>set(testing?'testResult':'guideNote','Sound blocked. Allow sound for this tab.'));
  return true;
+}
+const bellLimits=()=>{const first=Number($('bellFirst').value),gap=Number($('bellGap').value);return [first,first+gap,first+2*gap]};
+const bellHoldMs=()=>Number($('bellHold').value)*1000;
+const soundSet=()=>$('soundSet').value||'funny';
+const pageName=()=>roomView?'Living room':simple?'Voice bell':'Conversation monitor';
+function playNoise(level,test=false){
+ if((!soundAllowed()&&!test)||document.hidden)return false;
+ const ac=prepareAudio();
+ if(!ac)return false;
+ const fire=()=>{
+  if(ac!==noises.ac||document.hidden||(!test&&!soundAllowed()))return false;
+  const ok=noises.play(soundSet(),level,Number($('limit').value));
+  // Never let the tool hear its own sound and answer itself.
+  if(ok&&live()){excludeUntil=Date.now()+Math.ceil(noises.seconds(soundSet(),level)*1000)+600;monitors.clearWindow()}
+  return ok;
+ };
+ if(ac.state==='running')return fire();
+ ac.resume().then(()=>{if(!fire())note('Sound unavailable. Check this tab is allowed to play audio.')})
+  .catch(()=>note('Sound blocked. Allow sound for this tab.'));
+ return true;
+}
+function flashRing(level){
+ document.body.dataset.ring=String(level);
+ if(ringTimer)clearTimeout(ringTimer);
+ ringTimer=setTimeout(()=>{delete document.body.dataset.ring;ringTimer=null;renderBellLevels()},2600);
+}
+function bellLabels(){
+ set('bellFirstLabel','+'+$('bellFirst').value+' dB');
+ set('bellGapLabel','+'+$('bellGap').value+' dB');
+}
+function renderBellLevels(){
+ const limits=bellLimits(),id=soundSet(),fresh=lastRing&&Date.now()-lastRing.at<6000;
+ const rows=[['A bit loud','+'+limits[0]+' dB over normal talking'],
+   ['Loud','+'+limits[1]+' dB'],['Very loud','+'+limits[2]+' dB'],
+   ['Still going','loud for '+$('bellHold').value+' seconds']];
+ $('bellLevels').replaceChildren(...rows.map(([name,detail],i)=>{
+  const row=document.createElement('div');
+  row.className='bellRow'+(fresh&&lastRing.level===i+1?' lit':'');
+  const dot=document.createElement('span');dot.className='bellDot';dot.textContent=String(i+1);
+  const text=document.createElement('span');text.className='bellWhat';
+  const strong=document.createElement('strong');strong.textContent=name;
+  const small=document.createElement('small');small.textContent=detail;
+  text.append(strong,small);
+  const sound=document.createElement('span');sound.className='bellSound';sound.textContent=noises.label(id,i+1);
+  const play=document.createElement('button');play.type='button';play.textContent='\u25B6 Hear it';
+  play.setAttribute('aria-label','Hear the step '+(i+1)+' sound: '+noises.label(id,i+1));
+  play.onclick=()=>{playNoise(i+1,true);flashRing(i+1)};
+  row.append(dot,text,sound,play);return row;
+ }));
+}
+function paintBell(t=Date.now()){
+ if(!lastRing){set('lastRing',running()?'No sounds yet':'Press start, or try an example');return}
+ const ago=Math.max(0,Math.round((t-lastRing.at)/1000));
+ set('lastRing',noises.label(soundSet(),lastRing.level)+' \u00b7 '+(ago<2?'just now':ago+'s ago'));
+}
+function paintMeter(over,t=Date.now(),giggles=false){
+ lastOver=over;
+ const limits=bellLimits(),top=limits[2]+6,span=top+2;
+ const band=over===null?0:over>=limits[2]?3:over>=limits[1]?2:over>=limits[0]?1:0;
+ $('meterFill').style.width=clip(100*(over===null?0:Math.max(0,over+2))/span,0,100)+'%';
+ $('meterBar').dataset.band=String(band);
+ for(const [id,i] of [['markA',0],['markB',1],['markC',2]])$(id).style.left=clip(100*(limits[i]+2)/span,0,100)+'%';
+ set('meterTop','+'+top+' dB');
+ const word=giggles?'Laughing':ZONES[band];
+ set('zoneNow',running()&&phase==='listen'?word:running()?'Measuring\u2026':'Not listening');
+ if(running()&&phase==='listen')
+   title(giggles?'Laughing':band?ZONES[band]:'Listening',
+     giggles?'Short bursts sound like laughter, so nothing will play.':'A sound plays when a voice gets loud. Nobody has to watch the screen.');
+ paintBell(t);
+}
+function bellStep(t,notify=true){
+ const over=monitors.loudness(t);
+ const giggles=$('skipLaugh').checked&&monitors.laughing(t);
+ paintMeter(over,t,giggles);
+ if(!notify)return;
+ const ring=watch.read(t,giggles?null:over,bellLimits(),bellHoldMs());
+ if(!ring)return;
+ lastRing={level:ring,at:t};
+ playNoise(ring);flashRing(ring);renderBellLevels();paintBell(t);
+}
+function applyMode(next,save=true){
+ simple=!!next;
+ document.body.classList.toggle('simple',simple);
+ $('modeBell').setAttribute('aria-pressed',String(simple));
+ $('modeFull').setAttribute('aria-pressed',String(!simple));
+ if(simple){finishGuide();hideAlert();endTour(false)}
+ watch.clear();lastRing=null;noises.stop();
+ if(ringTimer){clearTimeout(ringTimer);ringTimer=null}
+ delete document.body.dataset.ring;
+ set('pageTitle',pageName());
+ bellLabels();renderBellLevels();paintMeter(null);refreshActions();
+ if(save)persist();
 }
 function dropWake(){
  const old=lock;lock=null;wakeMessage='';wakeRetry=0;
@@ -1764,9 +2158,11 @@ function refreshActions(){
  if(quick)title('Living room ready','Ask everyone first. The mic stays on while this tab is visible. Stop for guests.');
  else if(ready&&roomView)title('Let’s take a moment','Anyone can press Space for a pause. Start listening for automatic reminders.');
  else if(ready)title('Ready to listen','A gentle chime and a breathing guide can help everyone pause when voices stay raised.');
- const manual=ready||live()&&phase==='listen';
- show('pauseNow',manual);show('preview',demo);
- show('talk',manual);set('talkLabel',live()?'Talk it through · stop mic':'Talk it through');
+ const manual=(ready||live()&&phase==='listen')&&!simple;
+ show('pauseNow',manual);show('preview',demo&&!simple);
+ show('talk',manual);
+ show('bellPanel',simple);
+ if(simple&&ready)title('Ready','Press start. When a voice gets loud, a sound plays. That is the whole tool.');set('talkLabel',live()?'Talk it through · stop mic':'Talk it through');
  show('roomFilters',roomView&&pause==='idle');
  if(pause==='active')title('Taking a break','Check back at '+checkBack(until)+'. The microphone is off.');
  settingsSummary();
@@ -1815,6 +2211,7 @@ function stop(msg=''){
  session++;mode='off';phase='';setupAfter=false;roomMode=false;
  clearReview();trialRoom=null;finishGuide();hideAlert();endTour(false);freeOutput();dropWake();cues.clear();cleanUp();
  monitors.profiles.clear();monitors.reset();background=[];enrollId=null;mutedText='';
+ watch.clear();lastRing=null;noises.stop();if(ringTimer){clearTimeout(ringTimer);ringTimer=null}delete document.body.dataset.ring;paintMeter(null);
  for(const d of ['setup','train','settings','soundBox'])if($(d).open)close(d);
  $('setupList').replaceChildren();$('only').checked=false;$('meAgree').checked=false;$('allAgree').checked=false;
  set('clock','');set('laughText','Just laughing');progress(null);note(msg);profileLabels();resetOutput();refreshActions();
@@ -1831,7 +2228,7 @@ function calibrate(reuse=false){
  trialRoom=reuse&&remember&&roomMode?room:null;roomNoise=null;
  if(roomMode&&!trialRoom&&remember){room=null;persist()}
  clearReview();
- cues.clear();bell.stop();monitors.reset();resetOutput();background=[];phase='quiet';calStart=Math.max(Date.now(),excludeUntil);nextUpdate=0;progress(0);note();
+ cues.clear();bell.stop();noises.stop();watch.clear();lastRing=null;monitors.reset();resetOutput();background=[];phase='quiet';calStart=Math.max(Date.now(),excludeUntil);nextUpdate=0;progress(0);note();
  title(trialRoom?'Keep quiet for 2 seconds':'Keep quiet for 4 seconds',trialRoom?'Checking the saved room levels before you speak.':'Let the microphone measure the background sound in the room.');
  refreshActions()
 }
@@ -1945,6 +2342,7 @@ function listen(t){
   }
   return;
  }
+ if(simple){if(t<nextUpdate)return;nextUpdate=t+100;bellStep(t);return}
  if(t<nextUpdate)return;nextUpdate=t+200;
  display(monitors.evaluate(t,options()),t);
 }
@@ -2091,6 +2489,7 @@ const demos=new Map([0,1].map(i=>{const f=Array.from({length:85},(_,j)=>fakeFram
 function simulate(t,notify=true){
  const f=fakeFrame(trial++,demoScene);
  monitors.observe(f,t);
+ if(simple){if(trial%2===0)bellStep(t,notify);return}
  if(trial%4===0){
    const prior=monitors.profiles;monitors.profiles=demos;
    const result=monitors.evaluate(t,options());monitors.profiles=prior;display(result,t,notify)
@@ -2120,11 +2519,21 @@ const tourScript=[
  {text:'Still raised. Every step needs fresh raised speech, so a quiet room never gets here.',until:{stage:3}},
  {text:'Step 3 of 3: the breathing guide. Anyone can dismiss it or start a reset.',until:{ms:9000}}
 ];
+// Bell mode has its own short tour, because it has no ladder to wait on. Each
+// caption waits for a sound to actually play, never for a timer pretending to.
+const bellTour=[
+ {scene:'talk',text:'This is normal talking. Nothing happens — no sound at all.',until:{ms:6000}},
+ {scene:'loud',text:'Now someone raises their voice. Listen \u2014 that is the sound you will hear.',until:{ring:1,min:4000}},
+ {text:'That sound means “very loud”. Each step has its own, so your ears tell you how loud you got.',until:{ms:7000}},
+ {text:'Nobody has settled, so the fourth sound comes back, and keeps coming back.',until:{ring:4,min:3500}},
+ {scene:'talk',text:'Voices back to normal, and it goes quiet again. That is the whole tool.',until:{ms:6000}}
+];
+const script=()=>simple?bellTour:tourScript;
 function tourPaint(){
- const step=tour?tourScript[tour.i]:null;
+ const steps=script(),step=tour?steps[tour.i]:null;
  show('tour',!!step);
  if(!step)return;
- set('tourCount',(tour.i+1)+' of '+tourScript.length);
+ set('tourCount',(tour.i+1)+' of '+steps.length);
  set('tourText',step.text);tourNote=step.text;
 }
 function endTour(finished){
@@ -2132,22 +2541,28 @@ function endTour(finished){
  tour=null;tourNote='';
  if(tourTimer){clearInterval(tourTimer);tourTimer=null}
  show('tour',false);
- if(mode==='demo')note(finished?'That is the whole thing. Try an example below, or End demo and set it up for real.'
-   :'Tour stopped. Try an example below, or End demo and set it up for real.');
+ if(mode==='demo')note((finished?'That is the whole thing. ':'Tour stopped. ')+'Try an example below, or End demo and start it for real.');
 }
 function tourNext(){
  if(!tour)return;
+ const steps=script();
  tour.i++;
- if(tour.i>=tourScript.length){endTour(true);return}
- tour.at=Date.now();
- const step=tourScript[tour.i];
+ if(tour.i>=steps.length){endTour(true);return}
+ tour.at=Date.now();tour.rings=0;
+ const step=steps[tour.i];
  if(step.scene)chooseScene(step.scene);
  tourPaint();
 }
 function tourTick(){
  if(!tour)return;
  if(mode!=='demo'){endTour(false);return}
- const u=tourScript[tour.i].until,age=Date.now()-tour.at;
+ const u=script()[tour.i].until,age=Date.now()-tour.at;
+ if(u.ring!==undefined){
+   // Wait for a real sound, but never flip a caption before it can be read.
+   const rang=lastRing&&lastRing.at>tour.at&&lastRing.level>=u.ring;
+   if((rang&&age>=(u.min||3200))||age>20000)tourNext();
+   return;
+ }
  if(u.stage!==undefined){if((guide?3:alertStage)>=u.stage||age>26000)tourNext();return}
  if(age>=u.ms)tourNext();
 }
@@ -2251,10 +2666,21 @@ $('pauseBox').addEventListener('close',()=>{
  if(pause==='done'){pause='idle';resetTalk();drawPause()}
  if(mode==='off'){$('profiles').disabled=false;refreshActions()}
 });
+$('soundSet').replaceChildren(...SOUND_SETS.map(set=>{
+ const option=document.createElement('option');option.value=set.id;option.textContent=set.name;return option}));
+if(stored){
+ for(const key of ['bellFirst','bellGap','bellHold'])$(key).value=String(stored[key]);
+ $('soundSet').value=stored.bellSet;$('skipLaugh').checked=stored.skipLaugh;
+}
+for(const id of ['bellFirst','bellGap','bellHold','soundSet','skipLaugh'])
+ $(id).oninput=()=>{bellLabels();renderBellLevels();paintMeter(lastOver);persist()};
+$('modeBell').onclick=()=>applyMode(true);
+$('modeFull').onclick=()=>applyMode(false);
+applyMode(stored?stored.simple:true,false);
 function chooseView(){
  roomView=window.location?.hash==='#room'||(window.location?.protocol==='file:'&&!window.location.hash);
  document.body?.classList.toggle('roomView',roomView);
- set('pageTitle',roomView?'Living room':'Conversation monitor');
+ set('pageTitle',pageName());
  set('viewName',roomView?'Dashboard':'Room view');
  $('viewLink').setAttribute('href',roomView?'#dashboard':'#room');
  checkIns();refreshActions();fit()
